@@ -27,11 +27,11 @@ Gunakan ketika user meminta review, pengecekan, atau feedback atas pull request.
 ### 1. Ambil konteks PR
 
 ```bash
-gh pr view <nomor> --json number,title,body,author,headRefName,baseRefName,headRefOid,additions,deletions,changedFiles,closingIssuesReferences,statusCheckRollup
+gh pr view <nomor> --json number,title,body,author,headRefName,baseRefName,headRefOid,additions,deletions,changedFiles,closingIssuesReferences,statusCheckRollup,reviews,comments
 gh pr diff <nomor>
 ```
 
-Catat jumlah perubahan (`additions` + `deletions`), issue yang ditutup, status CI, dan `headRefOid` untuk komentar inline.
+Catat jumlah perubahan (`additions` + `deletions`), issue yang ditutup, status CI, dan `headRefOid` untuk mengikat review ke commit tersebut. Jika PR sudah pernah direview sebelumnya, tinjau `reviews` dan `comments` terdahulu untuk memverifikasi apakah temuan Blocker/Mayor sebelumnya sudah diperbaiki tanpa regresi baru.
 
 Jika ada issue tertaut, baca issue beserta komentar terbarunya:
 
@@ -47,9 +47,13 @@ Jika PR tidak menautkan issue, lanjutkan berdasarkan konteks PR dan beri tahu us
 - Jika PR menyentuh banyak modul tanpa hubungan yang jelas, catat sebagai pertanyaan atau saran pemecahan. Jangan berhenti meninjau bagian yang masih dapat dinilai.
 - Sebutkan ukuran PR di ringkasan.
 
+Angka 400 baris adalah panduan untuk menilai cakupan, bukan aturan otomatis bahwa PR tidak aman. Bedakan bagian yang sudah dan belum diperiksa.
+
 ### 3. Periksa kesesuaian dengan issue
 
 Periksa apakah setiap tugas dan kriteria penerimaan telah dipenuhi, keputusan teknis dipatuhi, perubahan tetap dalam scope, dan perbedaan dari rencana memiliki alasan yang dapat diterima. Perbedaan yang memengaruhi perilaku atau acceptance criteria dapat menjadi temuan.
+
+Lakukan dua lintasan secara eksplisit: (1) **Sumbu Spesifikasi (Kesesuaian Issue)** dan (2) **Sumbu Kualitas & Standar Kode**. Laporkan status masing-masing sumbu secara terpisah pada ringkasan agar kode rapi yang melenceng dari spec tidak tersamarkan (dan sebaliknya). Catat kriteria yang belum diperiksa sebagai belum diketahui, bukan terpenuhi atau gagal, lalu gabungkan temuan duplikat antar lintasan. Review independen boleh digunakan untuk perubahan berisiko tinggi jika tersedia dan diizinkan; tetap lakukan kedua lintasan sendiri jika tidak.
 
 ### 4. Periksa kualitas perubahan
 
@@ -67,7 +71,7 @@ Pilih pemeriksaan yang relevan untuk kode yang berubah; lewati aspek yang tidak 
 
 **Dokumentasi:** dokumentasi perilaku publik bila diperlukan; komentar menjelaskan alasan, bukan mengulang kode.
 
-Gunakan instruksi dan konvensi repository. Jangan menjalankan pemeriksaan yang berpotensi mengubah data atau lingkungan tanpa alasan yang jelas.
+Gunakan instruksi dan konvensi terdokumentasi repository (`AGENTS.md`, `CONTRIBUTING.md`, style guide) sebagai acuan tertinggi; aturan repo selalu mengalahkan preferensi umum. Lewati persoalan gaya/format yang sudah ditegakkan oleh linter, formatter, atau typechecker agar review tetap fokus. Bedakan pelanggaran aturan keras dari saran penilaian (*judgement call*). Jangan menjalankan pemeriksaan yang berpotensi mengubah data atau lingkungan tanpa alasan yang jelas.
 
 ### 5. Periksa CI
 
@@ -84,36 +88,48 @@ Periksa `statusCheckRollup`. Catat check yang gagal sebagai Blocker kecuali ada 
 
 Aturan keputusan:
 
+- Nilai tingkat keparahan berdasarkan **dampak nyata bagi pengguna atau sistem**, bukan semata-mata tertulis atau tidaknya kasus tersebut di issue; diamnya issue bukan izin untuk bug, crash, atau celah keamanan.
 - Ada Blocker: **Request changes**.
 - Kriteria penerimaan belum terpenuhi: minimal **Request changes**.
 - Tidak ada Blocker tetapi ada Mayor signifikan: **Request changes** atau **Comment**, sesuai dampaknya dan jelaskan alasannya.
-- Hanya Minor/Nit atau tidak ada temuan: **Approve** atau **Comment**, sesuai hasil review.
+- Review parsial tanpa Blocker atau Mayor signifikan: **Comment**, sebutkan bagian yang belum diperiksa. Review parsial tetap dapat menghasilkan **Request changes** untuk temuan yang sudah terbukti.
+- Hanya Minor/Nit atau tidak ada temuan, dan cakupan review memadai: **Approve** atau **Comment**, sesuai hasil review.
 
 ### 7. Tulis dan kirim review
 
-Tulis body review ke file sementara. Untuk komentar inline, gunakan `headRefOid` yang dicatat di langkah 1, lokasi diff yang valid, dan format GitHub API:
+Sebelum mengirim review, periksa kembali `headRefOid`. Jika berubah sejak diff ditinjau, tinjau perubahan baru dan perbarui temuan, lokasi, serta SHA; jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci head PR.
+
+Kirim ringkasan review, keputusan utama, dan seluruh komentar inline secara atomik dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Tulis payload JSON ke file sementara yang unik:
 
 ```bash
-gh api repos/{owner}/{repo}/pulls/<nomor>/comments \
-  -f body="<komentar berbahasa Indonesia>" \
-  -f commit_id="<headRefOid>" \
-  -f path="<path/file>" \
-  -F line=<nomor-baris> \
-  -f side="RIGHT"
+REVIEW_JSON=$(mktemp /tmp/review-<nomor>-XXXXXX.json)
 ```
 
-Kirim keputusan utama dengan salah satu perintah berikut:
+Contoh struktur payload:
+
+```json
+{
+  "commit_id": "<headRefOid-yang-ditinjau>",
+  "event": "APPROVE | REQUEST_CHANGES | COMMENT",
+  "body": "<body review berbahasa Indonesia>",
+  "comments": [
+    {
+      "path": "path/to/file",
+      "line": 42,
+      "side": "RIGHT",
+      "body": "<komentar inline berbahasa Indonesia>"
+    }
+  ]
+}
+```
+
+Jika tidak ada komentar inline, hilangkan field `comments` (atau kirim array kosong). Kirim dengan:
 
 ```bash
-# Request changes
-gh pr review <nomor> --request-changes --body-file /tmp/review.md
-
-# Approve
-gh pr review <nomor> --approve --body-file /tmp/review.md
-
-# Comment
-gh pr review <nomor> --comment --body-file /tmp/review.md
+gh api repos/{owner}/{repo}/pulls/<nomor>/reviews --input "$REVIEW_JSON"
 ```
+
+Periksa respons API dan SHA head setelah pengiriman. Jika head berubah, jelaskan bahwa review berlaku untuk commit yang ditinjau dan tinjau perubahan baru sebelum keputusan untuk head terbaru. Jika API menolak review (misalnya lokasi baris di luar hunk diff), perbaiki lokasi atau pindahkan catatan ke body review, dan jangan mengklaim keputusan terkirim sebelum API sukses.
 
 Jangan kirim review formal sebelum pemeriksaan selesai. Jika akun aktif adalah pembuat PR, GitHub tidak mengizinkan approve/request changes dari akun itu. Periksa:
 
@@ -122,7 +138,7 @@ gh pr view <nomor> --json author -q .author.login
 gh api user -q .login
 ```
 
-Jika login sama dengan author, gunakan `--comment`, tetap tulis keputusan yang dimaksud pada body, dan jelaskan bahwa reviewer lain harus memberikan keputusan formal. Jangan mengklaim telah mengirim keputusan formal.
+Jika login sama dengan author, gunakan event `COMMENT`, tetap tulis keputusan yang dimaksud pada body, dan jelaskan bahwa reviewer lain harus memberikan keputusan formal. Jangan mengklaim telah mengirim keputusan formal.
 
 ### 8. Laporkan kepada user
 
@@ -133,6 +149,8 @@ Ringkas keputusan, jumlah temuan per tingkat, temuan Blocker terpenting, cakupan
 ```markdown
 ## Ringkasan
 [2 sampai 4 kalimat: kesesuaian PR dengan issue, ukuran PR, dan kesiapan merge.]
+- **Sumbu Spesifikasi (Issue):** [Lulus / Perlu Perbaikan / Tidak Ada Issue]
+- **Sumbu Kualitas & Standar:** [Lulus / Perlu Perbaikan]
 
 ## Kesesuaian dengan Issue
 - [x] T1: [kriteria] terpenuhi.

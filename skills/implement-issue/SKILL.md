@@ -37,7 +37,11 @@ gh issue view <nomor> --json number,title,body,labels,comments
 
 Pahami tujuan, ruang lingkup, keputusan final, tugas (T1, T2, ...), dependensi, kriteria penerimaan, dan komentar yang memperbarui rencana.
 
-Berhenti dan laporkan kepada user jika ada konflik dengan kode yang ada, file/modul acuan tidak ditemukan, pertanyaan terbuka belum dijawab, atau implementasi memerlukan keputusan yang tidak tercatat. Jangan menebak keputusan arsitektur yang seharusnya ditetapkan di issue.
+Periksa bahwa referensi dependensi ada dan tidak membentuk siklus. Jika urutan kerja tidak dapat ditentukan, laporkan masalahnya dan minta klarifikasi sebelum mengerjakan tugas yang terdampak.
+
+Berhenti dan laporkan kepada user untuk kondisi berikut: perubahan keputusan arsitektur final di issue, operasi destruktif atau berisiko keamanan, pertanyaan terbuka yang belum dijawab, atau konflik besar dengan kode yang ada. Untuk detail teknis mikro yang tidak mengubah kontrak maupun scope, ambil keputusan paling konsisten dengan pola codebase lalu catat pilihan beserta dampaknya pada bagian `Keputusan Implementasi` di PR.
+
+Jika sesi pengerjaan panjang atau melanjutkan dari sesi sebelumnya, periksa `git log` dan commit `T1..Tn` yang sudah ada agar tidak mengulang tugas yang telah selesai.
 
 ### 2. Siapkan branch terpisah
 
@@ -59,12 +63,14 @@ Untuk setiap tugas:
 1. Pastikan dependensinya selesai.
 2. Baca file terkait dan pola acuan di issue.
 3. Implementasikan hanya perubahan yang termasuk dalam tugas dan scope issue.
-4. Tulis atau perbarui test sesuai kriteria penerimaan.
+4. Tulis atau perbarui test sesuai kriteria penerimaan. Untuk perbaikan bug atau jalur gagal, pastikan test terbukti gagal lebih dahulu sebelum perbaikan diterapkan (atau verifikasi kondisi gagalnya) agar tidak menghasilkan test *false positive*.
 5. Jalankan verifikasi yang disebut issue dan instruksi repository.
 6. Cocokkan hasil dengan setiap kriteria penerimaan; centang hanya yang benar-benar terpenuhi.
 7. Buat commit kecil untuk tugas atau unit logis yang selesai.
 
-Jangan lanjut ke tugas berikutnya sebelum tugas saat ini selesai dan terverifikasi. Jika verifikasi gagal, telusuri dan perbaiki penyebabnya. Jangan menghapus, melewati (`t.Skip`), melemahkan test, atau mematikan linter semata-mata agar pemeriksaan lulus. Jika kegagalan berasal dari luar scope, catat dan nilai apakah PR perlu draft.
+Selesaikan dan verifikasi tugas saat ini sebelum lanjut ke tugas berikutnya. Jika verifikasi gagal, telusuri dan perbaiki akar penyebabnya tanpa menghapus, melewati (`t.Skip`), melemahkan test, atau mematikan linter. Jika kegagalan berasal dari luar scope, catat dan nilai apakah PR perlu draft.
+
+Catat perintah atau langkah verifikasi, hasil, dan exit code jika tersedia. Hasil hanya berlaku untuk keadaan kode saat pemeriksaan dijalankan; wajib jalankan ulang pemeriksaan terdampak setelah edit terakhir, perbaikan lint/review, atau rebase/merge. Hindari klaim spekulatif seperti “seharusnya lulus” atau menganggap linter lulus berarti build/test aman.
 
 ### 4. Commit
 
@@ -84,20 +90,23 @@ Contoh: `feat(T1): tambah endpoint pembatalan order`.
 
 Jalankan pemeriksaan akhir yang ditentukan issue dan repository, seperti build, test, typecheck, atau lint. Jangan mengarang perintah berdasarkan contoh bahasa pemrograman lain.
 
-Sebelum push, tinjau diff dan `git status`. Pastikan tidak ada kredensial atau file rahasia seperti `.env`, kunci privat, atau perubahan yang tidak terkait.
+Pastikan bukti verifikasi mencakup keadaan kode akhir. Laporkan pemeriksaan yang gagal, belum dijalankan, atau tidak tersedia beserta alasannya.
+
+Sebelum push, tinjau `git diff --stat`, diff perubahan, dan `git status`. Pastikan tidak ada kredensial atau file rahasia (`.env`, kunci privat), sisa kode debug (`console.log`, `print`, `fmt.Println`, `TODO` sementara), atau perubahan di luar scope.
 
 ### 6. Push dan buat pull request
 
-Push branch issue dan buat PR yang menautkan issue. Tulis body ke file sementara agar format Markdown terjaga. Gunakan base branch repository yang benar.
+Push branch issue dan buat PR yang menautkan issue. Tulis body ke file sementara yang unik agar format Markdown terjaga dan tidak bertabrakan antar sesi. Gunakan base branch repository yang benar.
 
 Contoh:
 
 ```bash
+PR_BODY_FILE=$(mktemp /tmp/pr-body-<nomor>-XXXXXX.md)
 git push -u origin HEAD
 gh pr create \
   --base <base-branch> \
   --title "<judul PR dalam Bahasa Indonesia>" \
-  --body-file /tmp/pr-body.md
+  --body-file "$PR_BODY_FILE"
 ```
 
 Jika implementasi belum selesai atau ada blocker, buat PR draft hanya jika hasil parsial masih layak ditinjau dan jelaskan blocker pada bagian Status. Jika tidak aman atau tidak bermakna untuk membuka PR, berhenti dan laporkan statusnya kepada user.
@@ -132,8 +141,13 @@ Tidak ada perbedaan dari rencana.
 ## Cara Menguji
 1. [Perintah atau langkah konkret yang benar-benar dijalankan]
 
-## Hasil Verifikasi
-- [x] [Build/test/linter yang benar-benar lulus]
+## Hasil Verifikasi & Bukti
+- [x] [Build/test/linter yang benar-benar lulus, sertakan ringkasan output atau before/after bila relevan]
+
+## Risiko Merge & Rollback
+*(isi bila relevan; hapus jika perubahan kecil dan mudah di-revert)*
+- **Sifat perubahan:** Two-way door (mudah di-revert) / One-way door (mis. migrasi DB destruktif).
+- **Blast radius & rollback:** [Area terdampak, kompatibilitas migrasi/flag, dan langkah pemulihan].
 
 ## Kriteria Penerimaan
 - [x] T1: [kriteria yang terpenuhi]
@@ -146,13 +160,13 @@ Tidak ada perbedaan dari rencana.
 - [Bagian yang perlu perhatian khusus]
 ```
 
-Sesuaikan body dengan template PR repository jika ada, tanpa menghilangkan informasi penting. Jangan menandai pemeriksaan, kriteria, atau langkah uji sebagai selesai jika tidak benar-benar dijalankan.
+Sesuaikan body dengan template PR repository jika ada, tanpa menghilangkan informasi penting. Tandai pemeriksaan, kriteria, atau langkah uji sebagai selesai hanya jika benar-benar dijalankan pada kondisi kode akhir.
 
 ## Aturan
 
-- Judul dan body PR wajib berbahasa Indonesia.
-- Jangan mengubah keputusan final pada issue tanpa persetujuan user. Jika keputusan harus berubah, berhenti dan minta arahan.
-- Jangan mengerjakan hal di luar scope; catat sebagai saran di PR.
-- Jangan commit rahasia atau perubahan yang tidak terkait.
-- Jangan menghapus atau melemahkan test yang gagal.
+- Tulis judul dan body PR dalam Bahasa Indonesia.
+- Patuhi keputusan final pada issue; minta persetujuan user sebelum mengubah keputusan arsitektur.
+- Jaga perubahan tetap dalam scope issue; catat temuan di luar scope sebagai saran di PR.
+- Jaga kebersihan commit: bebaskan dari rahasia, kode debug sementara, atau perubahan yang tidak terkait.
+- Pertahankan keutuhan test dan linter; perbaiki akar masalah bila gagal alih-alih melemahkan pemeriksaan.
 - Ikuti branch protection, workflow kontribusi, dan instruksi repository.

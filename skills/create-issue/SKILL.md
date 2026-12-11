@@ -27,7 +27,7 @@ Jangan gunakan untuk diskusi konsep tanpa rencana, implementasi langsung (gunaka
 
 ### 1. Pahami permintaan
 
-Catat hasil yang diinginkan dan batas ruang lingkup. Jika ada informasi krusial yang tidak dapat ditemukan dari codebase, tanyakan maksimal dua pertanyaan sebelum melanjutkan. Jangan tanyakan hal yang dapat diperiksa sendiri.
+Catat hasil yang diinginkan dan batas ruang lingkup. Periksa codebase terlebih dahulu agar tidak menanyakan hal yang bisa dicek sendiri. Jika masih ada ketidakjelasan kritis yang memengaruhi kontrak atau arsitektur, ajukan pertanyaan ringkas secara berkelompok beserta opsi rekomendasi sebelum melanjutkan.
 
 ### 2. Eksplorasi codebase
 
@@ -43,7 +43,7 @@ Beri ID berurutan (`T1`, `T2`, ...). Untuk setiap tugas, pastikan:
 
 - menghasilkan perilaku atau hasil yang dapat diverifikasi secara mandiri;
 - tidak menggabungkan dua hasil berbeda (judul yang mengandung “dan” perlu ditinjau);
-- menyebutkan dependensi;
+- menyebutkan dependensi serta kontrak interface yang dikonsumsi/diproduksi (nama fungsi, endpoint, tipe, atau payload kunci) bila tugas saling bergantung;
 - merujuk file terkait dan pola acuan yang ditemukan;
 - mencantumkan verifikasi konkret;
 - memiliki kriteria penerimaan objektif;
@@ -51,13 +51,23 @@ Beri ID berurutan (`T1`, `T2`, ...). Untuk setiap tugas, pastikan:
 
 Hindari pemecahan horizontal seperti membuat semua migrasi, lalu semua handler, lalu semua test. Sertakan schema/API/test dalam slice yang sama jika semuanya dibutuhkan untuk memverifikasi satu perilaku.
 
+Periksa bahwa setiap ID dependensi ada, tidak ada siklus, dan urutan tugas dapat dijalankan. Perbaiki dependensi yang tidak valid sebelum plan diselesaikan.
+
 ### 5. Tinjau kriteria penerimaan
 
 Kriteria harus dapat dicek, misalnya status respons dan perubahan data untuk kondisi tertentu, atau test spesifik yang lulus. Hindari kriteria samar seperti “fitur berjalan dengan baik” atau “kode rapi”.
 
+Untuk setiap langkah verifikasi, cantumkan kondisi lulus yang dapat diamati, termasuk kasus gagal atau edge case yang penting. Jika lingkungan belum tersedia, jelaskan langkah konkret yang dapat dijalankan implementor dan prasyaratnya; jangan mengarang perintah atau output. Jika cara verifikasi belum diketahui, tandai sebagai pertanyaan terbuka yang perlu diselesaikan sebelum issue siap diimplementasikan.
+
 ### 6. Tinjau keseluruhan plan
 
-Pastikan plan memiliki tujuan, ruang lingkup, bagian “Tidak Termasuk”, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi, kriteria objektif, risiko, serta follow-up di luar scope. Pastikan istilah konsisten dengan codebase, tidak memuat implementasi lengkap, dan ditulis dalam Bahasa Indonesia yang jelas.
+Lakukan pemeriksaan akhir sebelum menampilkan plan:
+
+1. **Cakupan permintaan:** setiap kebutuhan user terpetakan ke tugas `T[n]` atau tercatat di bagian “Tidak Termasuk” / “Di Luar Scope”.
+2. **Konsistensi lintas tugas:** istilah, nama fungsi/endpoint, tipe data, dan kontrak interface antar tugas cocok dan sesuai codebase.
+3. **Tanpa placeholder samar:** ganti frasa seperti “tangani edge case” atau “tambahkan validasi secukupnya” dengan kondisi spesifik.
+4. **Mode kegagalan dan invarian:** identifikasi 3 sampai 5 kondisi gagal atau invarian penting yang mudah lolos dari happy path (misalnya transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait.
+5. **Kelengkapan struktur:** plan memuat tujuan, ruang lingkup, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi terukur, kriteria objektif, risiko, serta follow-up; tidak memuat implementasi lengkap dan ditulis dalam Bahasa Indonesia yang jelas.
 
 ### 7. Minta persetujuan sebelum mengirim
 
@@ -65,12 +75,13 @@ Jika user meminta dibuatkan issue, tampilkan ringkasan singkat berisi judul, jum
 
 ### 8. Buat issue
 
-Gunakan GitHub CLI (`gh`) jika tersedia. Tulis body Markdown ke file sementara, lalu jalankan:
+Gunakan GitHub CLI (`gh`) jika tersedia. Tulis body Markdown ke file sementara yang unik (misalnya dengan `mktemp`), lalu jalankan:
 
 ```bash
+BODY_FILE=$(mktemp /tmp/issue-body-XXXXXX.md)
 gh issue create \
   --title "<judul singkat berbahasa Indonesia, diawali kata kerja>" \
-  --body-file /tmp/issue-body.md \
+  --body-file "$BODY_FILE" \
   --label "enhancement"
 ```
 
@@ -108,10 +119,11 @@ Kerjakan tugas sesuai urutan dependensi. Setiap tugas harus selesai dan terverif
 ### T1: [Judul tugas, kata kerja di depan]
 - **Deskripsi:** [Apa yang dikerjakan dan hasil yang diharapkan].
 - **Dependensi:** Tidak ada / T[n].
+- **Kontrak interface:** *(opsional bila ada dependensi lintas tugas)* Konsumsi: [nama/signature dari tugas sebelumnya]; Produksi: [nama/signature/endpoint untuk tugas berikutnya].
 - **File terkait:**
   - `path/to/file` (ubah/tambah)
 - **Pola acuan:** [Contoh file nyata di codebase yang harus diikuti].
-- **Verifikasi:** `[perintah test atau langkah pengecekan]`.
+- **Verifikasi:** `[perintah test atau langkah pengecekan]`; lulus jika [hasil yang dapat diamati].
 - **Kriteria penerimaan:**
   - [ ] [Kriteria objektif].
   - [ ] [Kriteria objektif].
@@ -123,6 +135,9 @@ Kerjakan tugas sesuai urutan dependensi. Setiap tugas harus selesai dan terverif
 - [ ] Semua tugas selesai dan kriterianya terpenuhi.
 - [ ] Pemeriksaan proyek yang relevan lulus.
 - [ ] Tidak ada perubahan di luar ruang lingkup.
+
+## Mode Kegagalan & Invarian (Fokus Uji)
+- [Kondisi gagal atau invarian kritis, misalnya transisi status ilegal / duplikasi / input kosong] → diuji di `T[n]`.
 
 ## Risiko dan Catatan untuk Implementor
 - [Risiko nyata dan cara menghindarinya].
