@@ -1,0 +1,156 @@
+---
+name: create-issue
+description: Menyusun rencana implementasi yang detail dan high-level dari permintaan fitur atau perbaikan, lalu membuat GitHub issue berbahasa Indonesia setelah persetujuan user. Gunakan ketika user meminta plan, rencana, atau issue untuk pekerjaan pengembangan agar dapat dikerjakan model AI lain.
+---
+
+# Create Issue
+
+## Tujuan
+
+Ubah permintaan user menjadi GitHub issue yang menjadi kontrak implementasi. Issue harus cukup jelas agar implementor dapat bekerja tanpa mengambil keputusan arsitektur yang belum disepakati.
+
+## Kapan Skill Ini Dipakai
+
+Gunakan ketika user meminta membuat plan, rencana implementasi, tugas pengembangan, atau GitHub issue.
+
+Jangan gunakan untuk diskusi konsep tanpa rencana, implementasi langsung (gunakan `implement-issue` jika tersedia), atau review kode (gunakan `review-pr` jika tersedia).
+
+## Prinsip
+
+1. Plan adalah dokumen, bukan kode. Signature, kontrak API, atau potongan pendek boleh dipakai untuk memperjelas; jangan sertakan implementasi lengkap.
+2. Pecah pekerjaan menjadi vertical slice yang menghasilkan perilaku utuh dan dapat diuji.
+3. Setiap tugas harus punya dependensi eksplisit, cara verifikasi konkret, dan kriteria penerimaan objektif.
+4. Tetapkan keputusan teknis penting beserta alasan agar implementor tidak perlu menebak. Cantumkan alternatif hanya jika membantu menjelaskan keputusan.
+5. Batasi tugas agar idealnya selesai dalam satu sesi dan menyentuh sekitar delapan file atau kurang. Pecah tugas yang lebih besar.
+
+## Alur Kerja
+
+### 1. Pahami permintaan
+
+Catat hasil yang diinginkan dan batas ruang lingkup. Jika ada informasi krusial yang tidak dapat ditemukan dari codebase, tanyakan maksimal dua pertanyaan sebelum melanjutkan. Jangan tanyakan hal yang dapat diperiksa sendiri.
+
+### 2. Eksplorasi codebase
+
+Periksa struktur area terkait, file yang mungkin berubah, pola implementasi yang sudah dipakai, test terkait, dan konvensi penamaan, migrasi, serta konfigurasi. Rujuk file nyata yang ditemukan. Jangan mengarang nama file atau perintah verifikasi.
+
+### 3. Tetapkan keputusan teknis
+
+Untuk pilihan teknis penting, tulis keputusan, alasan, dan alternatif relevan. Jika keputusan bergantung pada informasi yang tidak tersedia, ajukan pertanyaan kepada user sebelum membuat issue.
+
+### 4. Susun tugas
+
+Beri ID berurutan (`T1`, `T2`, ...). Untuk setiap tugas, pastikan:
+
+- menghasilkan perilaku atau hasil yang dapat diverifikasi secara mandiri;
+- tidak menggabungkan dua hasil berbeda (judul yang mengandung “dan” perlu ditinjau);
+- menyebutkan dependensi;
+- merujuk file terkait dan pola acuan yang ditemukan;
+- mencantumkan verifikasi konkret;
+- memiliki kriteria penerimaan objektif;
+- tetap sekitar delapan file atau kurang.
+
+Hindari pemecahan horizontal seperti membuat semua migrasi, lalu semua handler, lalu semua test. Sertakan schema/API/test dalam slice yang sama jika semuanya dibutuhkan untuk memverifikasi satu perilaku.
+
+### 5. Tinjau kriteria penerimaan
+
+Kriteria harus dapat dicek, misalnya status respons dan perubahan data untuk kondisi tertentu, atau test spesifik yang lulus. Hindari kriteria samar seperti “fitur berjalan dengan baik” atau “kode rapi”.
+
+### 6. Tinjau keseluruhan plan
+
+Pastikan plan memiliki tujuan, ruang lingkup, bagian “Tidak Termasuk”, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi, kriteria objektif, risiko, serta follow-up di luar scope. Pastikan istilah konsisten dengan codebase, tidak memuat implementasi lengkap, dan ditulis dalam Bahasa Indonesia yang jelas.
+
+### 7. Minta persetujuan sebelum mengirim
+
+Jika user meminta dibuatkan issue, tampilkan ringkasan singkat berisi judul, jumlah dan ID tugas, serta keputusan terbuka. Tunggu persetujuan user sebelum membuat issue. Jika user secara eksplisit sudah menyetujui plan final atau menginstruksikan pembuatan issue tanpa pratinjau, lanjutkan tanpa meminta persetujuan ulang.
+
+### 8. Buat issue
+
+Gunakan GitHub CLI (`gh`) jika tersedia. Tulis body Markdown ke file sementara, lalu jalankan:
+
+```bash
+gh issue create \
+  --title "<judul singkat berbahasa Indonesia, diawali kata kerja>" \
+  --body-file /tmp/issue-body.md \
+  --label "enhancement"
+```
+
+Jika label `enhancement` tidak tersedia, periksa label repository dengan `gh label list`, pilih label yang paling sesuai, atau buat issue tanpa label bila tidak ada yang cocok. Jika `gh` atau akses repository tidak tersedia, sampaikan kendalanya dan berikan body issue siap salin; jangan mengklaim issue sudah dibuat. Setelah berhasil, berikan URL issue kepada user.
+
+## Format Body Issue
+
+```markdown
+## Konteks
+Penjelasan singkat latar belakang dan masalah yang ingin diselesaikan.
+
+## Tujuan
+Hasil akhir yang diharapkan dalam 1 sampai 3 kalimat.
+
+## Ruang Lingkup
+
+### Termasuk
+- ...
+
+### Tidak Termasuk
+- ...
+
+## Keputusan Teknis
+Keputusan berikut sudah final. Implementor tidak boleh mengubahnya tanpa konfirmasi.
+
+- **[Topik]**: [Keputusan]. *Alasan:* [alasan singkat].
+
+## Pertanyaan Terbuka
+Tidak ada.
+
+## Rencana Implementasi
+
+Kerjakan tugas sesuai urutan dependensi. Setiap tugas harus selesai dan terverifikasi sebelum lanjut ke tugas berikutnya.
+
+### T1: [Judul tugas, kata kerja di depan]
+- **Deskripsi:** [Apa yang dikerjakan dan hasil yang diharapkan].
+- **Dependensi:** Tidak ada / T[n].
+- **File terkait:**
+  - `path/to/file` (ubah/tambah)
+- **Pola acuan:** [Contoh file nyata di codebase yang harus diikuti].
+- **Verifikasi:** `[perintah test atau langkah pengecekan]`.
+- **Kriteria penerimaan:**
+  - [ ] [Kriteria objektif].
+  - [ ] [Kriteria objektif].
+
+### T2: [Judul tugas]
+...
+
+## Kriteria Penerimaan Keseluruhan
+- [ ] Semua tugas selesai dan kriterianya terpenuhi.
+- [ ] Pemeriksaan proyek yang relevan lulus.
+- [ ] Tidak ada perubahan di luar ruang lingkup.
+
+## Risiko dan Catatan untuk Implementor
+- [Risiko nyata dan cara menghindarinya].
+
+## Di Luar Scope (Follow-up)
+- [Pekerjaan yang sengaja tidak dimasukkan dan dapat dibuat issue baru].
+```
+
+Sesuaikan format jika repository memiliki template issue yang wajib dipakai, dengan tetap mempertahankan informasi penting di atas.
+
+## Aturan Penulisan
+
+- Seluruh isi issue berbahasa Indonesia; istilah teknis lazim seperti endpoint, handler, migration, test, dan schema boleh dalam bahasa Inggris.
+- Judul issue singkat, diawali kata kerja, misalnya “Tambah endpoint pembatalan order”.
+- Gunakan ID tugas secara konsisten di seluruh issue.
+- Jangan menulis tugas yang hanya mengatakan “implementasikan fitur”.
+- Jangan mengklaim verifikasi telah dijalankan jika hanya merencanakannya.
+
+## Contoh Kriteria Tugas
+
+### T1: Batalkan order berstatus menunggu pembayaran
+- **Deskripsi:** Tambahkan `POST /orders/{id}/cancel`. Endpoint hanya mengizinkan pembatalan ketika status order `PENDING`; status lain menghasilkan `409 Conflict` dengan kode `ORDER_NOT_CANCELLABLE`.
+- **Dependensi:** Tidak ada.
+- **File terkait:** File handler, service, dan test order yang ditemukan di repository.
+- **Pola acuan:** Ikuti endpoint konfirmasi order yang sudah ada.
+- **Verifikasi:** Jalankan test unit modul order yang relevan.
+- **Kriteria penerimaan:**
+  - [ ] Order `PENDING` berubah menjadi `CANCELLED` dan endpoint mengembalikan `200`.
+  - [ ] Order dengan status selain `PENDING` mengembalikan `409` dengan kode `ORDER_NOT_CANCELLABLE`.
+  - [ ] Test untuk kedua kasus tersedia dan lulus.
+```
