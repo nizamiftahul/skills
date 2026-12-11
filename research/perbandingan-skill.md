@@ -39,7 +39,7 @@ Tanggal riset: 11 Desember 2026. Objek lokal: [`create-issue`](../skills/create-
 11. **`implement-issue`:** bedakan *hard stop* vs keputusan mikro yang dicatat di PR, tambahkan verifikasi *red→green* untuk bug/jalur gagal, pertegas pemicu wajib re-run verifikasi dan anti-rasionalisasi, tambahkan *debug & diff hygiene scan* serta recovery progres lewat `git log`, dan lengkapi template PR dengan bukti *before/after* serta klasifikasi *one-way/two-way door*.
 12. **`review-pr`:** kirim review utama dan komentar inline secara atomik melalui satu panggilan `POST /pulls/<nomor>/reviews` (`--input` JSON) agar terikat satu `commit_id`, tampilkan status sumbu **Spesifikasi** vs **Kualitas & Standar** secara terpisah di ringkasan, tambahkan aturan *repo overrides* & *skip tooling*, nilai severity dari dampak nyata (bukan diamnya spec), dan dukung alur *re-review* komentar sebelumnya.
 13. **Lintas skill:** gunakan `mktemp` untuk file sementara agar aman saat sesi berjalan paralel, dan perkuat *positive framing* pada aturan.
-14. **Peluang lanjutan (belum dibuat):** skill terpisah atau alur opsional untuk menindaklanjuti hasil review PR (setara `receiving-code-review` di Superpowers).
+14. **Skill baru `fix-review`:** ditambahkan sebagai skill keempat ([`fix-review`](../skills/fix-review/SKILL.md)) untuk menutup siklus `review-pr` ⇄ `fix-review`, mengadaptasi prinsip verifikasi teknis sebelum perubahan dan balasan thread inline dari Superpowers `receiving-code-review`.
 
 ## Batasan riset
 
