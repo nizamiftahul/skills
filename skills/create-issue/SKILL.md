@@ -21,7 +21,7 @@ Jangan gunakan untuk diskusi konsep tanpa rencana, implementasi langsung (gunaka
 2. Pecah pekerjaan menjadi vertical slice yang menghasilkan perilaku utuh dan dapat diuji.
 3. Setiap tugas harus punya dependensi eksplisit, cara verifikasi konkret, dan kriteria penerimaan objektif.
 4. Tetapkan keputusan teknis penting beserta alasan agar implementor tidak perlu menebak. Cantumkan alternatif hanya jika membantu menjelaskan keputusan.
-5. Batasi tugas agar idealnya selesai dalam satu sesi dan menyentuh sekitar delapan file atau kurang. Pecah tugas yang lebih besar.
+5. Usahakan tugas selesai dalam satu sesi dan menyentuh sekitar delapan file atau kurang. Untuk tugas yang lebih besar, pecah jika setiap bagian masih menghasilkan perilaku yang dapat diverifikasi.
 
 ## Alur Kerja
 
@@ -47,9 +47,11 @@ Beri ID berurutan (`T1`, `T2`, ...). Untuk setiap tugas, pastikan:
 - merujuk file terkait dan pola acuan yang ditemukan;
 - mencantumkan verifikasi konkret;
 - memiliki kriteria penerimaan objektif;
-- tetap sekitar delapan file atau kurang.
+- menggunakan sekitar delapan file atau kurang sebagai panduan, bukan syarat mutlak.
 
 Hindari pemecahan horizontal seperti membuat semua migrasi, lalu semua handler, lalu semua test. Sertakan schema/API/test dalam slice yang sama jika semuanya dibutuhkan untuk memverifikasi satu perilaku.
+
+Jika satu tugas tetap utuh tetapi urutan perubahan, koordinasi dependensi, atau verifikasinya perlu dirinci, beri catatan **Rencana terpisah direkomendasikan** pada tugas tersebut. Sebutkan alasan konkret dan apa yang perlu dirinci. Jangan gunakan panjang deskripsi atau jumlah file saja sebagai pemicu. Ruang lingkup dan kriteria penerimaan tetap ditulis di issue; rencana terpisah menjabarkan cara kerja, bukan menambah scope atau menggantikan keputusan yang perlu disepakati.
 
 Periksa bahwa setiap ID dependensi ada, tidak ada siklus, dan urutan tugas dapat dijalankan. Perbaiki dependensi yang tidak valid sebelum plan diselesaikan.
 
@@ -126,6 +128,7 @@ Kerjakan tugas sesuai urutan dependensi. Setiap tugas harus selesai dan terverif
   - `path/to/file` (ubah/tambah)
 - **Pola acuan:** [Contoh file nyata di codebase yang harus diikuti].
 - **Verifikasi:** `[perintah test atau langkah pengecekan]`; lulus jika [hasil yang dapat diamati].
+- **Rencana terpisah direkomendasikan:** *(opsional; hapus jika tidak perlu)* [Alasan konkret dan urutan, dependensi, atau verifikasi yang perlu dirinci].
 - **Kriteria penerimaan:**
   - [ ] [Kriteria objektif].
   - [ ] [Kriteria objektif].
