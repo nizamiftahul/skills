@@ -32,10 +32,11 @@ Tetapkan `PR_HOST`, `PR_REPO` (`owner/repo`), dan `PR_NUMBER` dari URL atau refe
 
 ```bash
 gh pr view "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --json url,number,title,body,author,headRefName,baseRefName,headRefOid,additions,deletions,changedFiles,closingIssuesReferences,statusCheckRollup,reviews,comments
+gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER" --jq '[.base.sha, .head.sha] | @tsv'
 gh pr diff "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO"
 ```
 
-Cocokkan `url` yang dikembalikan dengan target. Catat jumlah perubahan (`additions` + `deletions`), issue yang ditutup, status CI, dan `headRefOid` untuk mengikat review ke commit tersebut. Untuk re-review, baca `reviews`, `comments`, dan seluruh halaman komentar inline sebelum menyimpulkan temuan Blocker/Mayor sebelumnya sudah ditangani:
+Cocokkan `url` yang dikembalikan dengan target dan `.head.sha` API dengan `headRefOid`. Jika SHA berbeda, ambil ulang konteks. Catat jumlah perubahan (`additions` + `deletions`), issue yang ditutup, status CI, serta SHA base dan head untuk mengikat review ke revisi yang benar. Untuk re-review, baca `reviews`, `comments`, dan seluruh halaman komentar inline sebelum menyimpulkan temuan Blocker/Mayor sebelumnya sudah ditangani:
 
 ```bash
 gh api --hostname "$PR_HOST" --paginate "repos/$PR_REPO/pulls/$PR_NUMBER/comments"
@@ -47,7 +48,7 @@ Jika komentar inline tidak bisa diambil, laporkan batasannya; jangan menganggap 
 gh issue view "$ISSUE_URL" --json title,body,comments
 ```
 
-Jika PR tidak menautkan issue, lanjutkan berdasarkan konteks PR dan beri tahu user bahwa issue acuan tidak ditemukan.
+Jika versi `gh` tidak mendukung `closingIssuesReferences`, ulangi pembacaan tanpa field itu dan gunakan tautan eksplisit di body PR atau referensi dari user. Jika tidak menemukan acuan, lanjutkan berdasarkan konteks PR dan laporkan keterbatasannya; jangan anggap tidak ada tautan yang tidak bisa diperiksa.
 
 ### 2. Nilai cakupan perubahan
 
@@ -77,7 +78,7 @@ Pilih pemeriksaan yang relevan untuk kode yang berubah; lewati aspek yang tidak 
 
 **Dokumentasi:** dokumentasi perilaku publik bila diperlukan; komentar menjelaskan alasan, bukan mengulang kode.
 
-Gunakan instruksi dan konvensi terdokumentasi repository (`AGENTS.md`, `CONTRIBUTING.md`, style guide) sebagai acuan tertinggi; aturan repo selalu mengalahkan preferensi umum. Lewati persoalan gaya/format yang sudah ditegakkan oleh linter, formatter, atau typechecker agar review tetap fokus. Bedakan pelanggaran aturan keras dari saran penilaian (*judgement call*). Jangan menjalankan pemeriksaan yang berpotensi mengubah data atau lingkungan tanpa alasan yang jelas.
+Gunakan instruksi dan konvensi terdokumentasi (`AGENTS.md`, `CONTRIBUTING.md`, style guide) dari repo dan revisi yang ditinjau, bukan dari checkout lain. Untuk PR, ambil aturan yang berlaku dari base PR dan baca kode pendukung pada revisi PR yang relevan. Jalankan pemeriksaan hanya pada snapshot yang sudah dipastikan benar. Jika repo atau revisi yang tepat tidak tersedia, batasi review pada bukti yang ada dan laporkan keterbatasannya. Lewati persoalan gaya/format yang sudah ditegakkan oleh linter, formatter, atau typechecker agar review tetap fokus. Bedakan pelanggaran aturan keras dari saran penilaian (*judgement call*). Jangan menjalankan pemeriksaan yang berpotensi mengubah data atau lingkungan tanpa alasan yang jelas.
 
 ### 5. Periksa bukti verifikasi
 
@@ -105,7 +106,7 @@ Aturan keputusan:
 
 Lewati langkah ini untuk mode lokal atau jika user tidak meminta publikasi review. Untuk mode lokal, gunakan keputusan dalam bentuk rekomendasi: **Siap dibuka sebagai PR**, **Perlu perbaikan**, atau **Review belum lengkap**. Jangan menyatakan siap jika ada Blocker atau cakupan belum memadai.
 
-Sebelum mengirim review PR yang diminta, periksa kembali `headRefOid` pada target PR yang sama. Jika berubah sejak diff ditinjau, tinjau perubahan baru dan perbarui temuan, lokasi, serta SHA; jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci head PR.
+Sebelum mengirim review PR yang diminta, periksa kembali SHA base dan head lewat API pada target PR yang sama. Jika salah satunya berubah sejak diff ditinjau, periksa kembali diff dan aturan yang terdampak, lalu perbarui temuan, lokasi, serta SHA. Jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci PR.
 
 Kirim ringkasan review, keputusan utama, dan seluruh komentar inline secara atomik dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Tulis payload JSON ke file sementara yang unik:
 
@@ -150,7 +151,7 @@ Jika login sama dengan author, gunakan event `COMMENT`, tetap tulis keputusan ya
 
 ### 8. Laporkan kepada user
 
-Ringkas keputusan, temuan per tingkat, cakupan, dan bukti verifikasi. Untuk mode lokal, sertakan SHA base dan head, status perubahan lokal yang tercakup, serta rekomendasi sebelum membuka PR. Untuk mode PR, sertakan URL dan jelaskan apakah hasil hanya dilaporkan ke user atau sudah dikirim ke GitHub.
+Ringkas keputusan, temuan per tingkat, cakupan, dan bukti verifikasi. Untuk mode lokal, sertakan SHA base dan head, perubahan belum di-commit yang tercakup jika ada, serta rekomendasi sebelum membuka PR. Jika review menjadi syarat publikasi, tinjau commit final terhadap merge-base dari base branch tujuan dan tandai snapshot sebagai **belum siap dipublikasikan** bila masih mencakup perubahan belum di-commit. Untuk mode PR, sertakan URL dan jelaskan apakah hasil hanya dilaporkan ke user atau sudah dikirim ke GitHub.
 
 ## Format Review
 

@@ -12,7 +12,7 @@ Kumpulan skill untuk membantu alur kerja pengembangan perangkat lunak dengan age
 
 1. **Model kuat — rencana.** Gunakan `create-issue` untuk menetapkan desain dan kriteria penerimaan. Rencana detail untuk tugas kompleks termasuk dalam draft, bukan pekerjaan yang ditunda ke implementor.
 2. **Model hemat — implementasi.** Gunakan `implement-task` untuk mengerjakan issue dan menjalankan test. Minta hasil lokal tanpa membuka PR agar diff, base/head, dan bukti verifikasi siap ditinjau.
-3. **Model kuat — review.** Jalankan `review-changes` pada diff lokal. Jika ada temuan, gunakan `implement-task` untuk memperbaiki dan tinjau ulang bagian yang berubah. Buka PR jika hasil sudah layak. Pakai mode PR hanya jika butuh review di GitHub; review lokal tidak memenuhi syarat approval formal.
+3. **Model kuat — review.** Jalankan `review-changes` pada diff commit final terhadap base branch tujuan. Jika ada temuan, gunakan `implement-task` untuk memperbaiki dan tinjau ulang bagian yang berubah. Buka PR hanya untuk snapshot yang sudah ditinjau. Pakai mode PR jika butuh review di GitHub; review lokal tidak memenuhi syarat approval formal.
 
 Pilih model secara manual sebelum setiap tahap (di Pi, gunakan `/model`). Skill tidak memilih atau mengganti model.
 

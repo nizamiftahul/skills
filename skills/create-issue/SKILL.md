@@ -77,7 +77,7 @@ Lakukan pemeriksaan akhir sebelum menampilkan plan:
 
 Jika user hanya meminta rencana, tampilkan rencana (atau simpan ke file Markdown jika diminta) dan berhenti. Jangan membuat GitHub issue.
 
-Jika user meminta dibuatkan issue, tampilkan draft final berisi judul dan body yang akan dipublikasikan, termasuk ruang lingkup, isi setiap tugas, keputusan teknis, dan pertanyaan terbuka. Tunggu persetujuan atas draft sebelum membuat issue. Jika user sudah menyetujui draft final yang sama atau secara eksplisit meminta publikasi tanpa pratinjau, lanjutkan tanpa persetujuan ulang.
+Jika user meminta dibuatkan issue, tetapkan `ISSUE_REPO` dalam format `host/owner/repo` dari referensi user atau konteks yang jelas. Tanyakan jika repo tujuan ambigu. Tampilkan repo tujuan dan draft final (judul, body, ruang lingkup, isi tugas, keputusan teknis, serta pertanyaan terbuka), lalu tunggu persetujuan atas keduanya. Jika user telah menyetujui draft dan repo yang sama atau meminta publikasi tanpa pratinjau, tidak perlu persetujuan ulang; repo tujuan tetap harus dipastikan.
 
 ### 8. Buat issue
 
@@ -86,12 +86,13 @@ Gunakan GitHub CLI (`gh`) jika tersedia. Tulis body Markdown ke file sementara y
 ```bash
 BODY_FILE=$(mktemp /tmp/issue-body-XXXXXX.md)
 gh issue create \
+  --repo "$ISSUE_REPO" \
   --title "<judul singkat berbahasa Indonesia, diawali kata kerja>" \
   --body-file "$BODY_FILE" \
   --label "enhancement"
 ```
 
-Jika label `enhancement` tidak tersedia, periksa label repository dengan `gh label list`, pilih label yang paling sesuai, atau buat issue tanpa label bila tidak ada yang cocok. Jika `gh` atau akses repository tidak tersedia, sampaikan kendalanya dan berikan body issue siap salin; jangan mengklaim issue sudah dibuat. Setelah berhasil, berikan URL issue kepada user.
+Jika label `enhancement` tidak tersedia, periksa label dengan `gh label list --repo "$ISSUE_REPO"`, pilih label yang sesuai, atau buat issue tanpa label. Selalu gunakan repo tujuan yang sama saat mencoba lagi. Jika `gh` atau akses repository tidak tersedia, sampaikan kendalanya dan berikan body issue siap salin; jangan mengklaim issue sudah dibuat. Setelah berhasil, berikan URL issue kepada user.
 
 ## Format Body Issue
 
@@ -120,7 +121,7 @@ Tidak ada.
 
 ## Rencana Implementasi
 
-Kerjakan tugas sesuai urutan dependensi. Setiap tugas harus selesai dan terverifikasi sebelum lanjut ke tugas berikutnya.
+Verifikasi semua dependensi sebelum memulai tugas yang membutuhkannya. Jika suatu tugas terblokir, lanjutkan tugas independen yang aman.
 
 ### T1: [Judul tugas, kata kerja di depan]
 - **Deskripsi:** [Apa yang dikerjakan dan hasil yang diharapkan].
