@@ -13,7 +13,7 @@ Ubah permintaan user menjadi rencana yang menjadi kontrak implementasi, baik seb
 
 Gunakan ketika user meminta membuat plan, rencana implementasi, tugas pengembangan, atau GitHub issue.
 
-Jangan gunakan untuk diskusi konsep tanpa rencana, implementasi langsung (gunakan `implement-task` jika tersedia), atau review kode (gunakan `review-pr` jika tersedia).
+Jangan gunakan untuk diskusi konsep tanpa rencana, implementasi langsung (gunakan `implement-task` jika tersedia), atau review kode (gunakan `review-changes` jika tersedia).
 
 ## Prinsip
 
@@ -51,7 +51,9 @@ Beri ID berurutan (`T1`, `T2`, ...). Untuk setiap tugas, pastikan:
 
 Hindari pemecahan horizontal seperti membuat semua migrasi, lalu semua handler, lalu semua test. Sertakan schema/API/test dalam slice yang sama jika semuanya dibutuhkan untuk memverifikasi satu perilaku.
 
-Jika satu tugas tetap utuh tetapi urutan perubahan, koordinasi dependensi, atau verifikasinya perlu dirinci, beri catatan **Rencana terpisah direkomendasikan** pada tugas tersebut. Sebutkan alasan konkret dan apa yang perlu dirinci. Jangan gunakan panjang deskripsi atau jumlah file saja sebagai pemicu. Ruang lingkup dan kriteria penerimaan tetap ditulis di issue; rencana terpisah menjabarkan cara kerja, bukan menambah scope atau menggantikan keputusan yang perlu disepakati.
+Jika satu tugas tetap utuh tetapi urutan perubahan, koordinasi dependensi, atau verifikasinya tidak jelas dari ringkasan, **susun rencana detail saat menulis draft**. Cantumkan langkah berurutan, dependensi, bagian kode dan kontrak yang berubah, keputusan teknis yang relevan, serta cara memverifikasi tiap langkah dengan hasil yang diharapkan. Jangan jadikan panjang deskripsi atau jumlah file sebagai pemicu tunggal. Untuk tugas sederhana, ringkasan tugas dan verifikasinya cukup.
+
+Letakkan detail di bawah tugas terkait (boleh dilipat dengan `<details>` pada GitHub). Bila memakai dokumen terpisah, tampilkan isinya saat meminta persetujuan draft dan pastikan tautannya dapat dibuka implementor saat issue diterbitkan; jika belum bisa diakses, masukkan detailnya langsung ke body issue. Ruang lingkup dan kriteria penerimaan tetap di issue. Rencana detail menjabarkan cara kerja, bukan menambah scope atau menyerahkan keputusan desain kepada implementor.
 
 Periksa bahwa setiap ID dependensi ada, tidak ada siklus, dan urutan tugas dapat dijalankan. Perbaiki dependensi yang tidak valid sebelum plan diselesaikan.
 
@@ -69,7 +71,7 @@ Lakukan pemeriksaan akhir sebelum menampilkan plan:
 2. **Konsistensi lintas tugas:** istilah, nama fungsi/endpoint, tipe data, dan kontrak interface antar tugas cocok dan sesuai codebase.
 3. **Tanpa placeholder samar:** ganti frasa seperti “tangani edge case” atau “tambahkan validasi secukupnya” dengan kondisi spesifik.
 4. **Mode kegagalan dan invarian:** identifikasi 3 sampai 5 kondisi gagal atau invarian penting yang mudah lolos dari happy path (misalnya transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait.
-5. **Kelengkapan struktur:** plan memuat tujuan, ruang lingkup, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi terukur, kriteria objektif, risiko, serta follow-up; tidak memuat implementasi lengkap dan ditulis dalam Bahasa Indonesia yang jelas.
+5. **Siap diserahkan:** plan memuat tujuan, ruang lingkup, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi terukur, kriteria objektif, risiko, serta follow-up. Tugas kompleks sudah punya rencana detail yang dapat diakses. Jika keputusan desain penting belum jelas, selesaikan dengan user sebelum menyatakan tugas siap dikerjakan. Tulis dalam Bahasa Indonesia tanpa implementasi lengkap.
 
 ### 7. Serahkan rencana atau minta persetujuan publikasi
 
@@ -128,7 +130,7 @@ Kerjakan tugas sesuai urutan dependensi. Setiap tugas harus selesai dan terverif
   - `path/to/file` (ubah/tambah)
 - **Pola acuan:** [Contoh file nyata di codebase yang harus diikuti].
 - **Verifikasi:** `[perintah test atau langkah pengecekan]`; lulus jika [hasil yang dapat diamati].
-- **Rencana terpisah direkomendasikan:** *(opsional; hapus jika tidak perlu)* [Alasan konkret dan urutan, dependensi, atau verifikasi yang perlu dirinci].
+- **Rencana detail:** [Untuk tugas kompleks: langkah berurutan, keputusan teknis, dependensi, dan verifikasi per langkah; isi di bawah tugas atau tautkan dokumen yang dapat diakses. Hapus bagian ini untuk tugas sederhana.]
 - **Kriteria penerimaan:**
   - [ ] [Kriteria objektif].
   - [ ] [Kriteria objektif].
@@ -173,4 +175,3 @@ Sesuaikan format jika repository memiliki template issue yang wajib dipakai, den
   - [ ] Order `PENDING` berubah menjadi `CANCELLED` dan endpoint mengembalikan `200`.
   - [ ] Order dengan status selain `PENDING` mengembalikan `409` dengan kode `ORDER_NOT_CANCELLABLE`.
   - [ ] Test untuk kedua kasus tersedia dan lulus.
-```
