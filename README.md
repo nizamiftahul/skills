@@ -6,7 +6,7 @@ Kumpulan skill untuk membantu alur kerja pengembangan perangkat lunak dengan age
 
 Alur kerja GitHub: `create-issue` → `implement-task` → `review-pr`. Gunakan kembali `implement-task` untuk menerapkan feedback PR, lalu `review-pr` untuk meninjau ulang.
 
-- [create-issue](skills/create-issue/SKILL.md) — menyusun rencana implementasi berbasis vertical slice (lengkap dengan kontrak interface, mode kegagalan, dan verifikasi terukur) lalu membuat GitHub issue.
+- [create-issue](skills/create-issue/SKILL.md) — menyusun rencana implementasi berbasis vertical slice (lengkap dengan kontrak interface, mode kegagalan, dan verifikasi terukur). Membuat GitHub issue hanya jika diminta.
 - [implement-task](skills/implement-task/SKILL.md) — mengerjakan dan memverifikasi perubahan dari rencana Markdown atau dokumen lain, instruksi langsung, GitHub issue, atau feedback PR.
 - [review-pr](skills/review-pr/SKILL.md) — meninjau pull request pada sumbu spesifikasi issue dan kualitas/standar kode, lalu mengirim review serta komentar inline secara atomik.
 

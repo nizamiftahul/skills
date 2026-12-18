@@ -26,17 +26,23 @@ Gunakan ketika user meminta review, pengecekan, atau feedback atas pull request.
 
 ### 1. Ambil konteks PR
 
+Tetapkan `PR_HOST`, `PR_REPO` (`owner/repo`), dan `PR_NUMBER` dari URL atau referensi yang diberikan user. Jika hanya ada nomor, pastikan repo tujuan dari konteks; tanyakan jika ambigu. Pakai tuple yang sama untuk semua pembacaan, pengecekan ulang, dan pengiriman review. Repo tujuan adalah tempat PR dibuka, bukan fork sumber atau repo checkout lokal.
+
 ```bash
-gh pr view <nomor> --json number,title,body,author,headRefName,baseRefName,headRefOid,additions,deletions,changedFiles,closingIssuesReferences,statusCheckRollup,reviews,comments
-gh pr diff <nomor>
+gh pr view "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --json url,number,title,body,author,headRefName,baseRefName,headRefOid,additions,deletions,changedFiles,closingIssuesReferences,statusCheckRollup,reviews,comments
+gh pr diff "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO"
 ```
 
-Catat jumlah perubahan (`additions` + `deletions`), issue yang ditutup, status CI, dan `headRefOid` untuk mengikat review ke commit tersebut. Jika PR sudah pernah direview sebelumnya, tinjau `reviews` dan `comments` terdahulu untuk memverifikasi apakah temuan Blocker/Mayor sebelumnya sudah diperbaiki tanpa regresi baru.
-
-Jika ada issue tertaut, baca issue beserta komentar terbarunya:
+Cocokkan `url` yang dikembalikan dengan target. Catat jumlah perubahan (`additions` + `deletions`), issue yang ditutup, status CI, dan `headRefOid` untuk mengikat review ke commit tersebut. Untuk re-review, baca `reviews`, `comments`, dan seluruh halaman komentar inline sebelum menyimpulkan temuan Blocker/Mayor sebelumnya sudah ditangani:
 
 ```bash
-gh issue view <nomor-issue> --json title,body,comments
+gh api --hostname "$PR_HOST" --paginate "repos/$PR_REPO/pulls/$PR_NUMBER/comments"
+```
+
+Jika komentar inline tidak bisa diambil, laporkan batasannya; jangan menganggap temuan lama sudah selesai. Jika ada issue tertaut, ambil `ISSUE_URL` dari tautan issue itu sendiri agar issue lintas repo tidak tertukar, lalu baca beserta komentarnya:
+
+```bash
+gh issue view "$ISSUE_URL" --json title,body,comments
 ```
 
 Jika PR tidak menautkan issue, lanjutkan berdasarkan konteks PR dan beri tahu user bahwa issue acuan tidak ditemukan.
@@ -97,12 +103,12 @@ Aturan keputusan:
 
 ### 7. Tulis dan kirim review
 
-Sebelum mengirim review, periksa kembali `headRefOid`. Jika berubah sejak diff ditinjau, tinjau perubahan baru dan perbarui temuan, lokasi, serta SHA; jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci head PR.
+Sebelum mengirim review, periksa kembali `headRefOid` pada target PR yang sama. Jika berubah sejak diff ditinjau, tinjau perubahan baru dan perbarui temuan, lokasi, serta SHA; jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci head PR.
 
 Kirim ringkasan review, keputusan utama, dan seluruh komentar inline secara atomik dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Tulis payload JSON ke file sementara yang unik:
 
 ```bash
-REVIEW_JSON=$(mktemp /tmp/review-<nomor>-XXXXXX.json)
+REVIEW_JSON=$(mktemp "/tmp/review-${PR_NUMBER}-XXXXXX.json")
 ```
 
 Contoh struktur payload:
@@ -126,7 +132,7 @@ Contoh struktur payload:
 Jika tidak ada komentar inline, hilangkan field `comments` (atau kirim array kosong). Kirim dengan:
 
 ```bash
-gh api repos/{owner}/{repo}/pulls/<nomor>/reviews --input "$REVIEW_JSON"
+gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER/reviews" --input "$REVIEW_JSON"
 ```
 
 Periksa respons API dan SHA head setelah pengiriman. Jika head berubah, jelaskan bahwa review berlaku untuk commit yang ditinjau dan tinjau perubahan baru sebelum keputusan untuk head terbaru. Jika API menolak review (misalnya lokasi baris di luar hunk diff), perbaiki lokasi atau pindahkan catatan ke body review, dan jangan mengklaim keputusan terkirim sebelum API sukses.
@@ -134,8 +140,8 @@ Periksa respons API dan SHA head setelah pengiriman. Jika head berubah, jelaskan
 Jangan kirim review formal sebelum pemeriksaan selesai. Jika akun aktif adalah pembuat PR, GitHub tidak mengizinkan approve/request changes dari akun itu. Periksa:
 
 ```bash
-gh pr view <nomor> --json author -q .author.login
-gh api user -q .login
+gh pr view "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --json author -q .author.login
+gh api --hostname "$PR_HOST" user -q .login
 ```
 
 Jika login sama dengan author, gunakan event `COMMENT`, tetap tulis keputusan yang dimaksud pada body, dan jelaskan bahwa reviewer lain harus memberikan keputusan formal. Jangan mengklaim telah mengirim keputusan formal.
@@ -149,12 +155,14 @@ Ringkas keputusan, jumlah temuan per tingkat, temuan Blocker terpenting, cakupan
 ```markdown
 ## Ringkasan
 [2 sampai 4 kalimat: kesesuaian PR dengan issue, ukuran PR, dan kesiapan merge.]
-- **Sumbu Spesifikasi (Issue):** [Lulus / Perlu Perbaikan / Tidak Ada Issue]
-- **Sumbu Kualitas & Standar:** [Lulus / Perlu Perbaikan]
+- **Sumbu Spesifikasi (Issue):** [Lulus / Perlu Perbaikan / Belum Ditinjau / Tidak Ada Issue]
+- **Sumbu Kualitas & Standar:** [Lulus / Perlu Perbaikan / Belum Ditinjau]
+- **Cakupan:** [Bagian yang sudah dan belum ditinjau, jika parsial.]
 
 ## Kesesuaian dengan Issue
 - [x] T1: [kriteria] terpenuhi.
-- [ ] T2: [kriteria] belum terpenuhi. *Alasan:* [penjelasan spesifik].
+- [ ] T2: [kriteria] tidak terpenuhi. *Alasan:* [penjelasan spesifik].
+- T3: [kriteria] belum ditinjau. *Alasan:* [batas cakupan atau kendala].
 
 ## Temuan
 
@@ -179,7 +187,7 @@ Ringkas keputusan, jumlah temuan per tingkat, temuan Blocker terpenting, cakupan
 **[Request changes / Approve / Comment]**. [Alasan singkat.]
 ```
 
-Jika kategori kosong, tulis “Tidak ada” atau hilangkan bagiannya. Jika tidak ada temuan, katakan dengan jelas.
+Pakai “Belum Ditinjau” jika cakupan suatu sumbu belum cukup untuk menyimpulkan lulus atau gagal. Temuan yang sudah terbukti tetap dilaporkan. Jika kategori temuan kosong, tulis “Tidak ada” atau hilangkan bagiannya. Jika tidak ada temuan, katakan dengan jelas.
 
 ## Aturan Penulisan
 

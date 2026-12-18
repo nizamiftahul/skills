@@ -1,13 +1,13 @@
 ---
 name: create-issue
-description: Menyusun rencana implementasi yang detail dan high-level dari permintaan fitur atau perbaikan, lalu membuat GitHub issue berbahasa Indonesia setelah persetujuan user. Gunakan ketika user meminta plan, rencana, atau issue untuk pekerjaan pengembangan agar dapat dikerjakan model AI lain.
+description: Susun rencana implementasi fitur atau perbaikan dalam Bahasa Indonesia. Gunakan saat user meminta rencana lokal atau GitHub issue; publikasikan issue hanya jika diminta.
 ---
 
 # Create Issue
 
 ## Tujuan
 
-Ubah permintaan user menjadi GitHub issue yang menjadi kontrak implementasi. Issue harus cukup jelas agar implementor dapat bekerja tanpa mengambil keputusan arsitektur yang belum disepakati.
+Ubah permintaan user menjadi rencana yang menjadi kontrak implementasi, baik sebagai dokumen lokal maupun GitHub issue. Rencana harus cukup jelas agar implementor dapat bekerja tanpa mengambil keputusan arsitektur yang belum disepakati.
 
 ## Kapan Skill Ini Dipakai
 
@@ -69,9 +69,11 @@ Lakukan pemeriksaan akhir sebelum menampilkan plan:
 4. **Mode kegagalan dan invarian:** identifikasi 3 sampai 5 kondisi gagal atau invarian penting yang mudah lolos dari happy path (misalnya transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait.
 5. **Kelengkapan struktur:** plan memuat tujuan, ruang lingkup, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi terukur, kriteria objektif, risiko, serta follow-up; tidak memuat implementasi lengkap dan ditulis dalam Bahasa Indonesia yang jelas.
 
-### 7. Minta persetujuan sebelum mengirim
+### 7. Serahkan rencana atau minta persetujuan publikasi
 
-Jika user meminta dibuatkan issue, tampilkan ringkasan singkat berisi judul, jumlah dan ID tugas, serta keputusan terbuka. Tunggu persetujuan user sebelum membuat issue. Jika user secara eksplisit sudah menyetujui plan final atau menginstruksikan pembuatan issue tanpa pratinjau, lanjutkan tanpa meminta persetujuan ulang.
+Jika user hanya meminta rencana, tampilkan rencana (atau simpan ke file Markdown jika diminta) dan berhenti. Jangan membuat GitHub issue.
+
+Jika user meminta dibuatkan issue, tampilkan draft final berisi judul dan body yang akan dipublikasikan, termasuk ruang lingkup, isi setiap tugas, keputusan teknis, dan pertanyaan terbuka. Tunggu persetujuan atas draft sebelum membuat issue. Jika user sudah menyetujui draft final yang sama atau secara eksplisit meminta publikasi tanpa pratinjau, lanjutkan tanpa persetujuan ulang.
 
 ### 8. Buat issue
 
