@@ -13,7 +13,7 @@ Ubah permintaan user menjadi GitHub issue yang menjadi kontrak implementasi. Iss
 
 Gunakan ketika user meminta membuat plan, rencana implementasi, tugas pengembangan, atau GitHub issue.
 
-Jangan gunakan untuk diskusi konsep tanpa rencana, implementasi langsung (gunakan `implement-issue` jika tersedia), atau review kode (gunakan `review-pr` jika tersedia).
+Jangan gunakan untuk diskusi konsep tanpa rencana, implementasi langsung (gunakan `implement-task` jika tersedia), atau review kode (gunakan `review-pr` jika tersedia).
 
 ## Prinsip
 
