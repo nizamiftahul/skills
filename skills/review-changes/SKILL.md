@@ -190,13 +190,16 @@ Tulis body dalam Bahasa Indonesia agar keputusan dan bukti bisa dipahami tanpa m
 - **Sumbu Kualitas & Standar:** [Lulus / Perlu Perbaikan / Belum Ditinjau]
 
 ## Cakupan
-[Sumber tugas jika ada, SHA base dan head, bagian yang ditinjau, serta bagian yang belum ditinjau jika parsial.]
+- **Sumber tugas:** [Tautan issue/rencana atau “Tidak ada spesifikasi”.]
+- **Snapshot:** Base `<BASE_SHA>` → Head `<HEAD_SHA>`.
+- **Bagian ditinjau:** [Seluruh diff / parsial: sebutkan bagian yang ditinjau dan yang belum ditinjau.]
 
 ## Temuan Utama
-[Dampak utama per tingkat keparahan, dengan ID tugas atau lokasi jika tersedia. Tulis “Tidak ada temuan” jika memang tidak ada.]
+- **🔴 Blocker — `path/to/file:42` (`T[n]` jika ada):** [Masalah, dampak, dan saran perbaikan singkat.]
+- [Kelompokkan sisanya menurut 🟠 Mayor, 🟡 Minor, atau 💭 Nit. Tulis “Tidak ada temuan.” jika memang tidak ada.]
 
 ## Verifikasi
-[Hasil uji atau CI yang mendukung keputusan, sumber bukti, serta pemeriksaan yang belum dilakukan atau bukti yang belum tersedia.]
+- [Hasil uji atau check CI yang mendukung keputusan, sumber bukti (implementor / uji ulang / CI), serta pemeriksaan yang belum dilakukan atau bukti yang belum tersedia.]
 ```
 
 **Contoh review parsial (ilustrasi):** `COMMENT` — draft menyatakan hanya mencakup `T1`; `T2` dan kriteria lintas tugas ditunda ke PR lain. Catat bahwa hasil `200` dan status `CANCELLED` dilaporkan implementor jika belum diuji ulang. Jika draft justru menjanjikan `T2` tetapi perubahan itu tidak ada, catat kriteria `T2` sebagai tidak terpenuhi dan gunakan `Request changes`.

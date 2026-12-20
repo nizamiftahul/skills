@@ -107,10 +107,14 @@ Gunakan format ini dalam Bahasa Indonesia untuk respons ke user, termasuk saat m
 
 ```markdown
 ## Ringkasan
-[Tujuan, sumber permintaan, dan lokasi rencana/draft jika ada.]
+- **Tujuan:** [Ringkasan hasil akhir yang direncanakan.]
+- **Sumber permintaan:** [Ringkasan permintaan atau tautan/path acuan.]
+- **Lokasi rencana/draft:** [Path file Markdown, draft di respons ini, atau URL issue.]
 
 ## Verifikasi
-[Belum dijalankan (baru direncanakan): perintah atau langkah, kondisi lulus, dan ID tugas. Pemeriksaan draft bukan hasil uji implementasi.]
+Belum dijalankan (baru direncanakan):
+- `T[n]`: `[perintah atau langkah]` — lulus jika [kondisi yang dapat diamati].
+*(Pemeriksaan draft bukan hasil uji implementasi.)*
 
 ## Status Publikasi
 [Lokal (tidak dipublikasikan) / Menunggu persetujuan: repo tujuan / Dipublikasikan: URL issue / Gagal: aksi dan kendala.]
@@ -147,6 +151,7 @@ Tidak ada.
 ## Rencana Implementasi
 
 Verifikasi semua dependensi sebelum memulai tugas yang membutuhkannya. Jika suatu tugas terblokir, lanjutkan tugas independen yang aman.
+**Urutan eksekusi:** `T1` → `T2` → `T3` *(opsional; sertakan jika terdapat lebih dari 2 tugas agar alur dependensi terlihat sekilas).*
 
 ### T1: [Judul tugas, kata kerja di depan]
 - **Deskripsi:** [Apa yang dikerjakan dan hasil yang diharapkan].

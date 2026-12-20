@@ -105,13 +105,17 @@ Tulis judul dan body dalam Bahasa Indonesia. Utamakan template repo; pakai forma
 
 ```markdown
 ## Ringkasan
-[Tujuan, sumber tugas/issue jika ada, serta blocker atau pekerjaan tersisa jika draft.]
+[Tujuan perubahan serta blocker atau pekerjaan tersisa jika draft.]
+
+Closes #<nomor> <!-- atau: Terkait #<nomor>; hilangkan jika tidak ada issue -->
 
 ## Perubahan per Tugas
-- [ID atau judul tugas]: [Perubahan dan kriteria penerimaan yang terpenuhi atau masih tertunda.]
+- [x] **[ID atau judul tugas]:** [Ringkasan perubahan dan kriteria penerimaan yang terpenuhi.]
+- [ ] **[ID atau judul tugas]:** [Bagian yang masih tertunda, jika PR parsial/draft.]
 
 ## Verifikasi
-- `[perintah atau langkah]` — [Lulus / Gagal / Belum dijalankan]: [hasil atau alasan].
+- `[perintah atau langkah]` — **Lulus / Gagal / Belum dijalankan**: [hasil aktual atau alasan].
+- **Sebelum → Sesudah (opsional, untuk bugfix/API/UI):** [Ringkasan perilaku sebelum dan sesudah perubahan, atau langkah singkat cara menguji manual.]
 
 ## Risiko & Rollback
 [Risiko, mitigasi, serta cara membatalkan perubahan jika relevan. Hilangkan bagian ini jika tidak relevan.]
@@ -125,11 +129,14 @@ Gunakan format ini dalam Bahasa Indonesia untuk respons ke user, bukan untuk bod
 
 ```markdown
 ## Ringkasan
-[Sumber tugas (tautan, path, atau ringkasan instruksi), perubahan, keputusan penting, dan status tiap kriteria: Terpenuhi / Tidak terpenuhi / Belum diperiksa.]
+- **Sumber tugas:** [Tautan, path, atau ringkasan instruksi.]
+- **Perubahan utama:** [Ringkasan perubahan dan keputusan penting.]
 - **Cakupan:** [Nama base branch tujuan, SHA merge-base dan head, serta perubahan belum di-commit yang termasuk dalam hasil atau “Tidak ada”.]
+- **Status kriteria:**
+  - `[ID/judul tugas atau kriteria]`: **Terpenuhi / Tidak terpenuhi / Belum diperiksa** — [catatan singkat].
 
 ## Verifikasi
-[Per perintah atau langkah pada snapshot akhir: Lulus / Gagal / Belum dijalankan, hasil atau alasan, dan ID tugas jika ada.]
+- `[perintah atau langkah]` (`T[n]` jika ada) — **Lulus / Gagal / Belum dijalankan**: [hasil pada snapshot akhir atau alasan].
 
 ## Status Publikasi
 [Lokal (tidak dipublikasikan) jika tidak diminta. Jika diminta, laporkan per aksi (push, PR, atau balasan): Dipublikasikan: URL/ref / Gagal: kendala / Ditahan: alasan.]
