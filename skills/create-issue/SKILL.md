@@ -43,7 +43,7 @@ Beri ID berurutan (`T1`, `T2`, ...). Untuk setiap tugas, pastikan:
 
 - menghasilkan perilaku atau hasil yang dapat diverifikasi secara mandiri;
 - tidak menggabungkan dua hasil berbeda (judul yang mengandung “dan” perlu ditinjau);
-- menyebutkan dependensi serta kontrak interface yang dikonsumsi/diproduksi (nama fungsi, endpoint, tipe, atau payload kunci) bila tugas saling bergantung;
+- menyebutkan dependensi; jika tugas mengonsumsi atau menghasilkan antarmuka untuk tugas lain, tulis kontraknya (nama fungsi, endpoint, tipe, atau payload kunci);
 - merujuk file terkait dan pola acuan yang ditemukan;
 - mencantumkan verifikasi konkret;
 - memiliki kriteria penerimaan objektif;
@@ -150,7 +150,7 @@ Verifikasi semua dependensi sebelum memulai tugas yang membutuhkannya. Jika suat
 ### T1: [Judul tugas, kata kerja di depan]
 - **Deskripsi:** [Apa yang dikerjakan dan hasil yang diharapkan].
 - **Dependensi:** Tidak ada / T[n].
-- **Kontrak interface:** *(opsional bila ada dependensi lintas tugas)* Konsumsi: [nama/signature dari tugas sebelumnya]; Produksi: [nama/signature/endpoint untuk tugas berikutnya].
+- **Kontrak antarmuka:** [Wajib jika tugas mengonsumsi atau menghasilkan antarmuka untuk tugas lain: sebutkan bagian yang dipakai atau disediakan dan ID tugas terkait. Lewati jika dependensi hanya menentukan urutan kerja.]
 - **File terkait:**
   - `path/to/file` (ubah/tambah)
 - **Pola acuan:** [Contoh file nyata di codebase yang harus diikuti].
