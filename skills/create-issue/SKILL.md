@@ -81,10 +81,16 @@ Jika user meminta dibuatkan issue, tetapkan `ISSUE_REPO` dalam format `host/owne
 
 ### 8. Buat issue
 
-Gunakan GitHub CLI (`gh`) jika tersedia. Tulis body Markdown ke file sementara yang unik (misalnya dengan `mktemp`), lalu jalankan:
+Gunakan GitHub CLI (`gh`) jika tersedia. Buat file sementara yang unik:
 
 ```bash
 BODY_FILE=$(mktemp /tmp/issue-body-XXXXXX.md)
+```
+
+Isi file pada path di `$BODY_FILE` dengan body draft final yang telah disetujui, atau draft final jika user meminta publikasi tanpa pratinjau. Pastikan file berisi teks selain spasi atau baris kosong. Baru jalankan:
+
+```bash
+grep -q '[^[:space:]]' "$BODY_FILE" &&
 gh issue create \
   --repo "$ISSUE_REPO" \
   --title "<judul singkat berbahasa Indonesia, diawali kata kerja>" \
