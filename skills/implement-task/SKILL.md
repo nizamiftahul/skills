@@ -5,20 +5,71 @@ description: Kerjakan dan verifikasi perubahan kode dari rencana Markdown atau d
 
 # Implement Task
 
+## Kapan Skill Ini Dipakai
+
+Gunakan ketika user meminta mengimplementasikan rencana Markdown atau dokumen lain, instruksi langsung, GitHub issue, atau memperbaiki feedback pull request.
+
+Jangan gunakan untuk menyusun rencana tanpa implementasi (gunakan `create-issue` jika tersedia) atau meninjau diff/PR tanpa mengubah kode (gunakan `review-changes` jika tersedia).
+
+## Prinsip
+
+1. **Scope minimal:** buat perubahan sekecil mungkin yang memenuhi kriteria; jangan mengubah kontrak atau keputusan final tanpa persetujuan.
+2. **Lindungi perubahan lokal:** jangan menimpa, menghapus, atau menyertakan perubahan lokal user yang berada di luar tugas.
+3. **Verifikasi nyata:** jangan pernah mengklaim hasil uji yang belum dijalankan atau yang diambil dari snapshot sebelum edit terakhir.
+4. **Publikasi hanya jika diminta:** jangan push, membuka PR, merge, force-push, atau membalas GitHub tanpa instruksi eksplisit.
+
 ## Alur Kerja
 
-1. **Pahami tugas.** Pilih bagian **Sumber Tugas** yang sesuai dan baca konteksnya. Periksa instruksi repository (`AGENTS.md`, `CONTRIBUTING.md`), status Git, dan pola kode/test yang relevan. Tentukan hasil, scope, kriteria selesai, urutan dependensi, dan apa yang user minta dipublikasikan. Tidak perlu memberi ID baru jika sumber tidak memakai ID. Minta klarifikasi jika target, dependensi, atau keputusan penting belum jelas. Jangan mengubah kontrak atau keputusan final, atau melakukan operasi destruktif, tanpa persetujuan.
-2. **Isolasi perubahan.** Ikuti aturan branch dan commit repository. Lindungi perubahan lokal user: jangan menimpa atau menyertakannya; berhenti jika perubahan tugas tidak bisa diisolasi. Catat keadaan awal yang akan dipakai untuk memeriksa diff akhir. Saat melanjutkan sesi, cek riwayat commit dan pekerjaan yang sudah terverifikasi agar tidak mengulang tugas.
-3. **Kerjakan dan cek tiap unit.** Jika sumber mencantumkan dependensi, periksa bahwa referensinya ada dan tidak membentuk siklus. Selesaikan dependensi lebih dulu. Jika satu tugas terblokir, laporkan ID atau judul tugas, kendala, bukti dari kode jika ada, dan klarifikasi yang dibutuhkan. Tahan tugas itu beserta tugas yang bergantung padanya; lanjutkan tugas independen jika aman. Jika kendala berlaku untuk seluruh target atau ruang lingkup, tunggu klarifikasi sebelum mengubah kode.
-   - Buat perubahan sekecil mungkin yang memenuhi kriteria. Untuk bug atau jalur gagal, tunjukkan kegagalan lewat test atau pengecekan relevan sebelum memperbaiki. Catat perintah, hasil, dan kriteria yang benar-benar terpenuhi. Perbaiki penyebab kegagalan tanpa melemahkan test atau linter. Jika membuat commit, pisahkan per unit logis dan cantumkan ID tugas atau temuan jika ada.
-4. **Verifikasi keadaan akhir.** Jalankan pemeriksaan relevan sesuai sumber tugas dan repository; ulangi pemeriksaan terdampak setelah edit terakhir, rebase, atau merge. Tinjau `git status` dan diff aktual, termasuk perubahan lokal yang belum di-commit. Catat check yang gagal atau belum dijalankan beserta alasannya.
-   - **Sebelum setiap push, verifikasi commit final.** Catat SHA yang akan dikirim dan jalankan pemeriksaan relevan pada SHA itu dari working tree yang bersih sebelum pengujian. Jika ada perubahan lokal yang perlu dipertahankan, gunakan worktree terpisah pada SHA tersebut. Jangan gunakan hasil dari snapshot dengan perubahan belum di-commit sebagai bukti. Jika SHA yang akan dikirim berubah setelah verifikasi, ulangi pemeriksaan terdampak.
-   - Periksa diff akhir **dan patch setiap commit** yang akan dikirim dengan `git log -p --diff-merges=first-parent <ref-awal>..HEAD`, termasuk perubahan yang hanya muncul pada merge commit. Gunakan ref terbaru yang terverifikasi pada branch tujuan, atau ref base remote untuk branch baru. Jangan push jika rentang belum pasti, atau jika ada perubahan di luar scope, debug sementara, atau rahasia dalam commit yang akan dikirim meski sudah dihapus dari diff akhir.
-5. **Publikasikan sesuai permintaan.** Jika user tidak meminta push, PR, atau balasan GitHub, cukup serahkan hasil lokal. Untuk aksi GitHub yang diminta, cek repo dan izin; laporkan blocker jika aksi gagal. Jangan merge atau force-push tanpa instruksi eksplisit. Jika publikasi bergantung pada review lokal:
-   - Sebelum push atau membuka PR, cocokkan SHA head lokal dan merge-base terhadap base branch tujuan yang telah diverifikasi dengan SHA laporan review. Pastikan review mencakup commit final, bukan perubahan belum di-commit. Jika tidak cocok, hentikan publikasi dan tinjau ulang bagian yang belum tercakup.
-   - Tepat sebelum membuka PR, verifikasi SHA branch sumber pada repo remote yang akan dipakai, termasuk fork (`git ls-remote --exit-code "$SOURCE_REMOTE" "refs/heads/$SOURCE_BRANCH"`). Gunakan repo dan branch sumber itu secara eksplisit. Jika SHA remote tidak sama dengan head yang ditinjau atau tidak bisa diverifikasi, jangan buka PR.
-   - Setelah PR dibuat, baca SHA base dan head dari metadata PR yang baru dibuat. Cocokkan SHA head dan hasil `git merge-base "$PR_BASE_SHA" "$PR_HEAD_SHA"` dengan SHA head dan merge-base di laporan review. Jika objek commit belum tersedia lokal, ambil dari remote base atau sumber yang sudah diverifikasi; jangan mengganti SHA yang dilaporkan PR dengan ref lokal yang mungkin usang. Jika salah satu nilai berbeda atau tidak bisa diverifikasi, laporkan bahwa PR sudah dibuat tetapi hasil review sebelumnya tidak berlaku untuk diff saat ini. Tinjau ulang sebelum menyatakan PR lolos review.
-6. **Laporkan hasil.** Gunakan **Format Laporan Akhir**, termasuk jika pekerjaan terblokir. Pertahankan ID tugas atau referensi temuan dari sumber; jika tidak ada, sebutkan judul atau kriterianya. Jangan memilih model atau memulai review atas nama user.
+### 1. Pahami tugas
+- Pilih bagian **Sumber Tugas** yang sesuai dan baca konteksnya.
+- Periksa instruksi repository (`AGENTS.md`, `CONTRIBUTING.md`), status Git, dan pola kode/test yang relevan.
+- Tentukan hasil, scope, kriteria selesai, urutan dependensi, dan apa yang user minta dipublikasikan. Tidak perlu memberi ID baru jika sumber tidak memakai ID.
+- Minta klarifikasi jika target, dependensi, atau keputusan penting belum jelas. Jangan melakukan operasi destruktif tanpa persetujuan.
+
+### 2. Isolasi perubahan
+- Ikuti aturan branch dan commit repository.
+- Lindungi perubahan lokal user; berhenti jika perubahan tugas tidak bisa diisolasi.
+- Catat keadaan awal yang akan dipakai untuk memeriksa diff akhir.
+- Saat melanjutkan sesi, cek riwayat commit dan pekerjaan yang sudah terverifikasi agar tidak mengulang tugas.
+
+### 3. Kerjakan dan cek tiap unit
+- Jika sumber mencantumkan dependensi, periksa bahwa referensinya ada dan tidak membentuk siklus. Selesaikan dependensi lebih dulu.
+- Jika satu tugas terblokir, laporkan ID atau judul tugas, kendala, bukti dari kode jika ada, dan klarifikasi yang dibutuhkan. Tahan tugas itu beserta tugas yang bergantung padanya; lanjutkan tugas independen jika aman.
+- Jika kendala berlaku untuk seluruh target atau ruang lingkup, tunggu klarifikasi sebelum mengubah kode.
+- Untuk bug atau jalur gagal, tunjukkan kegagalan lewat test atau pengecekan relevan sebelum memperbaiki.
+- Perbaiki penyebab kegagalan tanpa melemahkan test atau linter. Catat perintah, hasil, dan kriteria yang benar-benar terpenuhi.
+- Jika membuat commit, pisahkan per unit logis dan cantumkan ID tugas atau temuan jika ada.
+
+### 4. Verifikasi keadaan akhir
+- Jalankan pemeriksaan relevan sesuai sumber tugas dan repository; ulangi pemeriksaan terdampak setelah edit terakhir, rebase, atau merge.
+- Tinjau `git status` dan diff aktual, termasuk perubahan lokal yang belum di-commit.
+- Catat check yang gagal atau belum dijalankan beserta alasannya.
+- Jika user meminta push atau PR, jalankan juga verifikasi pra-push pada **Protokol Publikasi GitHub**.
+
+### 5. Publikasikan sesuai permintaan
+- Jika user tidak meminta push, PR, atau balasan GitHub, cukup serahkan hasil lokal.
+- Untuk aksi GitHub yang diminta, cek repo dan izin; laporkan blocker jika aksi gagal.
+- Ikuti **Protokol Publikasi GitHub** sebelum push atau membuka PR.
+
+### 6. Laporkan hasil
+- Gunakan **Format Laporan Akhir**, termasuk jika pekerjaan terblokir.
+- Pertahankan ID tugas atau referensi temuan dari sumber; jika tidak ada, sebutkan judul atau kriterianya.
+- Jangan memilih model atau memulai review atas nama user.
+
+## Protokol Publikasi GitHub
+
+Jalankan bagian ini hanya ketika user meminta push atau membuka PR.
+
+### Verifikasi commit final sebelum push
+- Catat SHA yang akan dikirim dan jalankan pemeriksaan relevan pada SHA itu dari working tree yang bersih sebelum pengujian. Jika ada perubahan lokal yang perlu dipertahankan, gunakan worktree terpisah pada SHA tersebut.
+- Jangan gunakan hasil dari snapshot dengan perubahan belum di-commit sebagai bukti. Jika SHA yang akan dikirim berubah setelah verifikasi, ulangi pemeriksaan terdampak.
+- Periksa diff akhir **dan patch setiap commit** yang akan dikirim dengan `git log -p --diff-merges=first-parent <ref-awal>..HEAD`, termasuk perubahan yang hanya muncul pada merge commit. Gunakan ref terbaru yang terverifikasi pada branch tujuan, atau ref base remote untuk branch baru.
+- Jangan push jika rentang belum pasti, atau jika ada perubahan di luar scope, debug sementara, atau rahasia dalam commit yang akan dikirim meski sudah dihapus dari diff akhir.
+
+### Kesesuaian SHA jika publikasi bergantung pada review lokal
+- Sebelum push atau membuka PR, cocokkan SHA head lokal dan merge-base terhadap base branch tujuan yang telah diverifikasi dengan SHA laporan review. Pastikan review mencakup commit final, bukan perubahan belum di-commit. Jika tidak cocok, hentikan publikasi dan tinjau ulang bagian yang belum tercakup.
+- Tepat sebelum membuka PR, verifikasi SHA branch sumber pada repo remote yang akan dipakai, termasuk fork (`git ls-remote --exit-code "$SOURCE_REMOTE" "refs/heads/$SOURCE_BRANCH"`). Gunakan repo dan branch sumber itu secara eksplisit. Jika SHA remote tidak sama dengan head yang ditinjau atau tidak bisa diverifikasi, jangan buka PR.
+- Setelah PR dibuat, baca SHA base dan head dari metadata PR yang baru dibuat. Cocokkan SHA head dan hasil `git merge-base "$PR_BASE_SHA" "$PR_HEAD_SHA"` dengan SHA head dan merge-base di laporan review. Jika objek commit belum tersedia lokal, ambil dari remote base atau sumber yang sudah diverifikasi; jangan mengganti SHA yang dilaporkan PR dengan ref lokal yang mungkin usang. Jika salah satu nilai berbeda atau tidak bisa diverifikasi, laporkan bahwa PR sudah dibuat tetapi hasil review sebelumnya tidak berlaku untuk diff saat ini. Tinjau ulang sebelum menyatakan PR lolos review.
 
 ## Sumber Tugas
 
@@ -43,7 +94,7 @@ Baca sumber yang dirujuk, termasuk kriteria dan file terkait. Jika tidak ada for
   ```
 - Kelompokkan feedback menjadi valid, opsional, perlu klarifikasi, atau ditolak. Uji temuan terhadap kode dan kontrak yang ada; kerjakan temuan valid mulai dari dampak terbesar. Klarifikasi feedback yang ambigu atau bertentangan sebelum mengubah bagian terdampak. Catat alasan teknis bila temuan ditolak atau ditunda.
 - Kerjakan dari head PR yang terverifikasi. Sebelum push, tinjau `git diff <head-awal-PR>..HEAD` dan commit perbaikannya. Verifikasi ulang URL push dan branch tujuan terhadap repo sumber PR; gunakan tujuan eksplisit seperti `git push <remote-terverifikasi> HEAD:refs/heads/<branch-sumber>`, bukan mengasumsikan `origin`. Jika head PR sudah berubah, periksa perubahan baru dan ulangi verifikasi sebelum push. Jika tidak punya izin, laporkan blocker.
-- Jika diminta membalas, kirim ke thread asal dengan `gh api --hostname "$PR_HOST" --method POST "repos/$PR_REPO/pulls/$PR_NUMBER/comments/$PARENT_COMMENT_ID/replies" -f body="$REPLY_BODY"`. Gunakan ID komentar induk yang dibaca dari PR tersebut, bukan membuat komentar baru tingkat PR. Sebutkan apa yang diperbaiki, SHA yang sudah tersedia di PR bila ada, atau alasan belum ditangani. Jika push gagal atau belum dilakukan, jangan menyatakan perbaikan sudah tersedia di PR. Biarkan thread terbuka kecuali user meminta penyelesaian.
+- Jika diminta membalas, kirim ke thread asal dengan `gh api --hostname "$PR_HOST" --method POST "repos/$PR_REPO/pulls/$PR_NUMBER/comments/$PARENT_COMMENT_ID/replies" -f body="$REPLY_BODY"`. Pastikan `$PARENT_COMMENT_ID` adalah ID komentar induk/root pada PR tersebut (`in_reply_to_id == null`), bukan ID komentar balasan atau komentar baru tingkat PR. Jika balasan multi-baris atau berisi karakter khusus/backtick, kirim payload JSON lewat file sementara (`mktemp /tmp/pr-reply.XXXXXX`) dengan `--input` lalu hapus file tersebut setelah terkirim. Sebutkan apa yang diperbaiki, SHA yang sudah tersedia di PR bila ada, atau alasan belum ditangani. Jika push gagal atau belum dilakukan, jangan menyatakan perbaikan sudah tersedia di PR. Biarkan thread terbuka kecuali user meminta penyelesaian.
 
 ## Format Body PR
 
@@ -75,7 +126,7 @@ Gunakan format ini dalam Bahasa Indonesia untuk respons ke user, bukan untuk bod
 ```markdown
 ## Ringkasan
 [Sumber tugas (tautan, path, atau ringkasan instruksi), perubahan, keputusan penting, dan status tiap kriteria: Terpenuhi / Tidak terpenuhi / Belum diperiksa.]
-- **Cakupan:** [Ref atau SHA base dan head, serta perubahan belum di-commit yang termasuk dalam hasil atau “Tidak ada”.]
+- **Cakupan:** [Nama base branch tujuan, SHA merge-base dan head, serta perubahan belum di-commit yang termasuk dalam hasil atau “Tidak ada”.]
 
 ## Verifikasi
 [Per perintah atau langkah pada snapshot akhir: Lulus / Gagal / Belum dijalankan, hasil atau alasan, dan ID tugas jika ada.]

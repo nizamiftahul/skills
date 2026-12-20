@@ -7,6 +7,12 @@ description: Tinjau perubahan kode terhadap spesifikasi dan standar repo dalam B
 
 Pastikan perubahan memenuhi spesifikasi, benar, aman, dan mudah dipelihara. Gunakan mode **lokal** untuk branch, commit, atau perubahan lokal, dan mode **PR** untuk meninjau pull request. Ikuti cakupan yang diminta user jika kedua sumber tersedia. Pada kedua mode, laporkan temuan tanpa mengubah kode. Review lokal tidak membuka PR, tidak push, dan tidak memberikan approval formal GitHub.
 
+## Kapan Skill Ini Dipakai
+
+Gunakan ketika user meminta meninjau diff lokal, commit, branch sebelum PR, atau pull request GitHub.
+
+Jangan gunakan untuk menyusun rencana implementasi (gunakan `create-issue` jika tersedia) atau langsung mengubah kode/memperbaiki temuan (gunakan `implement-task` jika tersedia).
+
 ## Prinsip Utama
 
 1. Issue, rencana, atau permintaan user menjadi acuan spesifikasi. Periksa kriteria penerimaan, bukan selera pribadi.
@@ -22,9 +28,15 @@ Pastikan perubahan memenuhi spesifikasi, benar, aman, dan mudah dipelihara. Guna
 
 #### Mode lokal
 
-- Baca sumber tugas dan hasil verifikasi dari handoff, atau minta referensi jika belum jelas. Jika acuan hanya tersedia di GitHub, ambil secara baca-saja. Jika tidak ada spesifikasi, nyatakan batasannya dan lanjutkan pemeriksaan kualitas.
-- Pastikan base, head, dan cakupan perubahan sebelum menilai kode. Gunakan ref yang diberikan atau handoff; jika base tidak jelas, tanyakan sebelum menebak. Tentukan `HEAD_SHA` dengan `git rev-parse <head-ref>`; gunakan `HEAD` hanya untuk branch yang sedang di-checkout. Untuk review branch, tentukan `BASE_SHA` dengan `git merge-base <base-ref> "$HEAD_SHA"`; untuk rentang commit eksplisit, gunakan base yang diminta langsung. Tinjau `git diff "$BASE_SHA" "$HEAD_SHA"` tanpa checkout branch lain.
-- Jalankan `git status --short` pada working tree yang akan ditinjau. Jika review mencakup pekerjaan belum di-commit, gunakan working tree yang dirujuk user atau handoff dan pastikan `git rev-parse HEAD` di sana sama dengan `HEAD_SHA` sebelum memakai `git diff "$BASE_SHA"`. Baca file baru yang masih *untracked* dalam scope secara terpisah. Jika working tree tidak diketahui atau `HEAD` tidak cocok, tinjau hanya `git diff "$BASE_SHA" "$HEAD_SHA"` dan nyatakan bahwa perubahan lokal yang diminta belum ditinjau. Catat perubahan lokal yang disertakan atau dikecualikan. Jika snapshot berubah saat review, tinjau bagian yang berubah sebelum memberi keputusan.
+- **Baca konteks:** ambil sumber tugas dan hasil verifikasi dari handoff, atau minta referensi jika belum jelas. Jika acuan hanya tersedia di GitHub, ambil secara baca-saja. Jika tidak ada spesifikasi, nyatakan batasannya dan lanjutkan pemeriksaan kualitas.
+- **Pastikan base dan head:** gunakan ref yang diberikan atau handoff; jika base tidak jelas, tanyakan sebelum menebak.
+  - Tentukan `HEAD_SHA` dengan `git rev-parse <head-ref>`; gunakan `HEAD` hanya untuk branch yang sedang di-checkout.
+  - Untuk review branch, tentukan `BASE_SHA` dengan `git merge-base <base-ref> "$HEAD_SHA"`; untuk rentang commit eksplisit, gunakan base yang diminta langsung.
+  - Tinjau `git diff "$BASE_SHA" "$HEAD_SHA"` tanpa checkout branch lain.
+- **Periksa perubahan belum di-commit:** jalankan `git status --short` pada working tree yang akan ditinjau.
+  - Jika review mencakup pekerjaan belum di-commit, gunakan working tree yang dirujuk user atau handoff dan pastikan `git rev-parse HEAD` di sana sama dengan `HEAD_SHA` sebelum memakai `git diff "$BASE_SHA"`. Baca file baru yang masih *untracked* dalam scope secara terpisah.
+  - Jika working tree tidak diketahui atau `HEAD` tidak cocok, tinjau hanya `git diff "$BASE_SHA" "$HEAD_SHA"` dan nyatakan bahwa perubahan lokal yang diminta belum ditinjau.
+  - Catat perubahan lokal yang disertakan atau dikecualikan. Jika snapshot berubah saat review, tinjau bagian yang berubah sebelum memberi keputusan.
 
 #### Mode PR
 
@@ -37,19 +49,22 @@ gh pr diff "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO"
 gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER" --jq '[.base.sha, .head.sha] | @tsv'
 ```
 
-Cocokkan `url` dengan target, `.head.sha` API dengan `headRefOid`, serta pasangan SHA base/head sebelum dan sesudah mengambil diff. Berlaku juga jika review hanya dilaporkan ke user. Jika ada perbedaan, abaikan snapshot itu dan ambil ulang metadata serta diff. Jika tidak bisa mendapat pasangan SHA yang cocok, laporkan keterbatasannya tanpa memberi keputusan menyeluruh. Jika cocok, catat ukuran perubahan (`additions` + `deletions`), issue yang ditutup, status CI, serta SHA base dan head. Untuk re-review, baca `reviews`, `comments`, dan seluruh halaman komentar inline sebelum menyimpulkan temuan Blocker/Mayor sebelumnya sudah ditangani:
+- **Validasi snapshot:** cocokkan `url` dengan target, `.head.sha` API dengan `headRefOid`, serta pasangan SHA base/head sebelum dan sesudah mengambil diff (berlaku juga jika review hanya dilaporkan ke user). Jika ada perbedaan, abaikan snapshot itu dan ambil ulang metadata serta diff. Jika tidak bisa mendapat pasangan SHA yang cocok, laporkan keterbatasannya tanpa memberi keputusan menyeluruh.
+- **Catat metadata:** jika cocok, catat ukuran perubahan (`additions` + `deletions`), issue yang ditutup, status CI, serta SHA base dan head.
+- **Untuk re-review:** baca `reviews`, `comments`, dan seluruh halaman komentar inline sebelum menyimpulkan temuan Blocker/Mayor sebelumnya sudah ditangani:
 
 ```bash
 gh api --hostname "$PR_HOST" --paginate "repos/$PR_REPO/pulls/$PR_NUMBER/comments"
 ```
 
-Jika komentar inline tidak bisa diambil, laporkan batasannya; jangan menganggap temuan lama sudah selesai. Jika ada issue tertaut, ambil `ISSUE_URL` dari tautan issue itu sendiri agar issue lintas repo tidak tertukar, lalu baca beserta komentarnya:
+- Jika komentar inline tidak bisa diambil, laporkan batasannya; jangan menganggap temuan lama sudah selesai.
+- **Baca issue tertaut:** ambil `ISSUE_URL` dari tautan issue itu sendiri agar issue lintas repo tidak tertukar, lalu baca beserta komentarnya:
 
 ```bash
 gh issue view "$ISSUE_URL" --json title,body,comments
 ```
 
-Jika versi `gh` tidak mendukung `closingIssuesReferences`, ulangi pembacaan tanpa field itu dan gunakan tautan eksplisit di body PR atau referensi dari user. Jika tidak menemukan acuan, lanjutkan berdasarkan konteks PR dan laporkan keterbatasannya; jangan anggap tidak ada tautan yang tidak bisa diperiksa.
+- **Fallback versi `gh`:** jika `gh` tidak mendukung `closingIssuesReferences`, ulangi pembacaan tanpa field itu dan gunakan tautan eksplisit di body PR atau referensi dari user. Jika tidak menemukan acuan, lanjutkan berdasarkan konteks PR dan laporkan keterbatasannya; jangan anggap tidak ada tautan yang tidak bisa diperiksa.
 
 ### 2. Nilai cakupan perubahan
 
@@ -81,11 +96,19 @@ Pilih pemeriksaan yang relevan untuk kode yang berubah; lewati aspek yang tidak 
 
 **Dokumentasi:** dokumentasi perilaku publik bila diperlukan; komentar menjelaskan alasan, bukan mengulang kode.
 
-Gunakan instruksi dan konvensi terdokumentasi (`AGENTS.md`, `CONTRIBUTING.md`, style guide) dari repo dan revisi yang ditinjau, bukan dari checkout lain. Untuk PR, ambil aturan yang berlaku dari base PR dan baca kode pendukung pada revisi PR yang relevan. Jalankan pemeriksaan hanya pada snapshot yang sudah dipastikan benar. Jika repo atau revisi yang tepat tidak tersedia, batasi review pada bukti yang ada dan laporkan keterbatasannya. Lewati persoalan gaya/format yang sudah ditegakkan oleh linter, formatter, atau typechecker agar review tetap fokus. Bedakan pelanggaran aturan keras dari saran penilaian (*judgement call*). Jangan menjalankan pemeriksaan yang berpotensi mengubah data atau lingkungan tanpa alasan yang jelas.
+Aturan pemeriksaan kualitas:
+- Gunakan instruksi dan konvensi terdokumentasi (`AGENTS.md`, `CONTRIBUTING.md`, style guide) dari repo dan revisi yang ditinjau, bukan dari checkout lain. Untuk PR, ambil aturan yang berlaku dari base PR dan baca kode pendukung pada revisi PR yang relevan.
+- Jalankan pemeriksaan hanya pada snapshot yang sudah dipastikan benar. Jika repo atau revisi yang tepat tidak tersedia, batasi review pada bukti yang ada dan laporkan keterbatasannya.
+- Lewati persoalan gaya/format yang sudah ditegakkan oleh linter, formatter, atau typechecker agar review tetap fokus. Bedakan pelanggaran aturan keras dari saran penilaian (*judgement call*).
+- Jangan menjalankan pemeriksaan yang berpotensi mengubah data atau lingkungan tanpa alasan yang jelas.
 
 ### 5. Periksa bukti verifikasi
 
-Untuk review lokal, cocokkan hasil test dengan snapshot yang ditinjau. Jalankan pemeriksaan aman yang relevan bila perlu, pada snapshot yang benar. Bedakan bukti yang dilaporkan implementor, yang dijalankan ulang, dan yang belum tersedia atau sudah kedaluwarsa. Untuk review PR, baca `statusCheckRollup` dan bedakan check wajib dari opsional, misalnya dengan `gh pr checks "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --required`. Check wajib yang gagal memblokir merge; jelaskan jika penyebabnya tidak terkait diff. Untuk check opsional yang gagal, nilai dampak yang terbukti, bukan status merah saja. Bedakan hasil ini dari check yang masih berjalan atau tidak tersedia. Jika tidak bisa memastikan mana yang wajib, nyatakan batasannya dan jangan mengklaim semua syarat merge terpenuhi.
+- **Mode lokal:** cocokkan hasil test dengan snapshot yang ditinjau. Jalankan pemeriksaan aman yang relevan bila perlu pada snapshot yang benar. Bedakan bukti yang dilaporkan implementor, yang dijalankan ulang, dan yang belum tersedia atau sudah kedaluwarsa.
+- **Mode PR:** baca `statusCheckRollup` dan bedakan check wajib dari opsional, misalnya dengan `gh pr checks "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --required`.
+  - Check wajib yang gagal memblokir merge; jelaskan jika penyebabnya tidak terkait diff.
+  - Untuk check opsional yang gagal, nilai dampak yang terbukti, bukan status merah saja.
+  - Bedakan hasil ini dari check yang masih berjalan atau tidak tersedia. Jika tidak bisa memastikan mana yang wajib, nyatakan batasannya dan jangan mengklaim semua syarat merge terpenuhi.
 
 ### 6. Klasifikasikan temuan
 
@@ -103,18 +126,25 @@ Aturan keputusan:
 - Kriteria penerimaan dalam cakupan yang terbukti tidak terpenuhi: **Request changes**. Kriteria yang belum diperiksa atau di luar cakupan bukan kegagalan.
 - Tidak ada Blocker tetapi ada Mayor signifikan: **Request changes** atau **Comment**, sesuai dampaknya dan jelaskan alasannya.
 - Review parsial tanpa Blocker atau Mayor signifikan: **Comment**, sebutkan bagian yang belum diperiksa. Review parsial tetap dapat menghasilkan **Request changes** untuk temuan yang sudah terbukti.
-- Hanya Minor/Nit atau tidak ada temuan, dan cakupan review memadai: **Approve** atau **Comment**, sesuai hasil review.
+- Hanya Minor/Nit atau tidak ada temuan, dan cakupan review memadai: pilih **Approve** jika check wajib lulus (atau tidak ada bukti verifikasi yang tertunda) dan siap di-merge; pilih **Comment** jika check wajib masih berjalan/belum terverifikasi, ada pertanyaan terbuka, atau akun aktif adalah pembuat PR.
 
 ### 7. Kirim ke GitHub hanya jika diminta
 
-Lewati langkah ini untuk mode lokal atau jika user tidak meminta publikasi review. Untuk mode lokal, gunakan **Perlu perbaikan** jika ada temuan yang memblokir, **Review belum lengkap** jika cakupan belum memadai, atau **Siap dibuka sebagai PR** jika cakupan memadai dan tidak ada temuan yang memblokir. Jika review menjadi syarat publikasi, kesiapan hanya berlaku untuk commit final yang sudah ditinjau.
-
-Sebelum mengirim review PR yang diminta, periksa kembali SHA base dan head lewat API pada target PR yang sama. Jika salah satunya berubah sejak diff ditinjau, periksa kembali diff dan aturan yang terdampak, lalu perbarui temuan, lokasi, serta SHA. Jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci PR.
-
-Gunakan **Format Body Review GitHub** untuk field `body`. Kirim body, event, dan seluruh komentar inline dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Buat file sementara yang unik dan catat path yang dicetak:
+- **Mode lokal atau publikasi tidak diminta:** lewati pengiriman ke GitHub. Gunakan keputusan **Perlu perbaikan** jika ada temuan yang memblokir, **Review belum lengkap** jika cakupan belum memadai, atau **Siap dibuka sebagai PR** jika cakupan memadai dan tidak ada temuan yang memblokir. Jika review menjadi syarat publikasi, kesiapan hanya berlaku untuk commit final yang sudah ditinjau.
+- **Cek ulang SHA sebelum kirim:** periksa kembali SHA base dan head lewat API pada target PR yang sama. Jika salah satunya berubah sejak diff ditinjau, periksa kembali diff dan aturan yang terdampak, lalu perbarui temuan, lokasi, serta SHA. Jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci PR.
+- **Cek izin akun pembuat PR:** jangan kirim review formal sebelum pemeriksaan selesai. Jika akun aktif adalah pembuat PR, GitHub tidak mengizinkan `APPROVE`/`REQUEST_CHANGES` dari akun itu. Periksa:
 
 ```bash
-mktemp "/tmp/review-${PR_NUMBER}-XXXXXX.json"
+gh pr view "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --json author -q .author.login
+gh api --hostname "$PR_HOST" user -q .login
+```
+
+Jika login sama dengan author, gunakan event `COMMENT`, tetap tulis keputusan yang dimaksud pada body, dan jelaskan bahwa reviewer lain harus memberikan keputusan formal. Jangan mengklaim telah mengirim keputusan formal.
+
+- **Kirim review secara atomik:** gunakan **Format Body Review GitHub** untuk field `body`. Kirim body, event, dan seluruh komentar inline dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Buat file sementara yang unik dan catat path yang dicetak:
+
+```bash
+mktemp "/tmp/review-${PR_NUMBER}.XXXXXX"
 ```
 
 Tulis payload JSON ke path tersebut. Contoh struktur payload:
@@ -139,19 +169,11 @@ Isi `event` dengan salah satu nilai `APPROVE`, `REQUEST_CHANGES`, atau `COMMENT`
 
 ```bash
 REVIEW_JSON='<path-yang-dicetak-mktemp>'
-gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER/reviews" --input "$REVIEW_JSON"
+gh api --hostname "$PR_HOST" --method POST "repos/$PR_REPO/pulls/$PR_NUMBER/reviews" --input "$REVIEW_JSON"
+rm -f "$REVIEW_JSON"
 ```
 
-Periksa respons API dan SHA head setelah pengiriman. Jika head berubah, jelaskan bahwa review berlaku untuk commit yang ditinjau dan tinjau perubahan baru sebelum keputusan untuk head terbaru. Jika API menolak review (misalnya lokasi baris di luar hunk diff), perbaiki lokasi atau pindahkan catatan ke body review, dan jangan mengklaim keputusan terkirim sebelum API sukses.
-
-Jangan kirim review formal sebelum pemeriksaan selesai. Jika akun aktif adalah pembuat PR, GitHub tidak mengizinkan approve/request changes dari akun itu. Periksa:
-
-```bash
-gh pr view "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --json author -q .author.login
-gh api --hostname "$PR_HOST" user -q .login
-```
-
-Jika login sama dengan author, gunakan event `COMMENT`, tetap tulis keputusan yang dimaksud pada body, dan jelaskan bahwa reviewer lain harus memberikan keputusan formal. Jangan mengklaim telah mengirim keputusan formal.
+- **Verifikasi hasil kirim:** periksa respons API dan SHA head setelah pengiriman. Jika head berubah, jelaskan bahwa review berlaku untuk commit yang ditinjau dan tinjau perubahan baru sebelum keputusan untuk head terbaru. Jika API menolak review (misalnya lokasi baris di luar hunk diff), perbaiki lokasi atau pindahkan catatan ke body review, dan jangan mengklaim keputusan terkirim sebelum API sukses.
 
 ### 8. Laporkan kepada user
 
@@ -163,7 +185,9 @@ Tulis body dalam Bahasa Indonesia agar keputusan dan bukti bisa dipahami tanpa m
 
 ```markdown
 ## Keputusan
-[Keputusan dan alasan singkat. Jika event COMMENT karena akun aktif adalah pembuat PR, tulis rekomendasi dan jelaskan bahwa keputusan formal belum diberikan.]
+- **Keputusan:** [Keputusan dan alasan singkat. Jika event COMMENT karena akun aktif adalah pembuat PR, tulis rekomendasi dan jelaskan bahwa keputusan formal belum diberikan.]
+- **Sumbu Spesifikasi:** [Lulus / Perlu Perbaikan / Belum Ditinjau / Tidak Ada Spesifikasi]
+- **Sumbu Kualitas & Standar:** [Lulus / Perlu Perbaikan / Belum Ditinjau]
 
 ## Cakupan
 [Sumber tugas jika ada, SHA base dan head, bagian yang ditinjau, serta bagian yang belum ditinjau jika parsial.]

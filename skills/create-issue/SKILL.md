@@ -70,7 +70,7 @@ Lakukan pemeriksaan akhir sebelum menampilkan plan:
 1. **Cakupan permintaan:** setiap kebutuhan user terpetakan ke tugas `T[n]` atau tercatat di bagian “Tidak Termasuk”. Untuk hasil lintas tugas, kaitkan kriteria penerimaan keseluruhan ke ID tugas yang relevan dan sebutkan cara membuktikannya.
 2. **Konsistensi lintas tugas:** istilah, nama fungsi/endpoint, tipe data, dan kontrak interface antar tugas cocok dan sesuai codebase.
 3. **Tanpa placeholder samar:** ganti frasa seperti “tangani edge case” atau “tambahkan validasi secukupnya” dengan kondisi spesifik.
-4. **Mode kegagalan dan invarian:** identifikasi 3 sampai 5 kondisi gagal atau invarian penting yang mudah lolos dari happy path (misalnya transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait.
+4. **Mode kegagalan dan invarian:** identifikasi kondisi gagal atau invarian penting yang mudah lolos dari happy path (sesuaikan dengan kompleksitas, misalnya 3 sampai 5 untuk fitur non-trivial dan boleh lebih sedikit untuk perubahan sederhana — seperti transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait.
 5. **Siap diserahkan:** plan memuat tujuan, ruang lingkup, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi terukur, kriteria objektif, risiko, serta tindak lanjut jika ada. Tugas kompleks sudah punya rencana detail yang dapat diakses. Jika keputusan desain penting belum jelas, selesaikan dengan user sebelum menyatakan tugas siap dikerjakan. Tulis dalam Bahasa Indonesia tanpa implementasi lengkap.
 
 ### 7. Serahkan rencana atau minta persetujuan publikasi
@@ -84,7 +84,7 @@ Jika user meminta dibuatkan issue, tetapkan `ISSUE_REPO` dalam format `host/owne
 Gunakan GitHub CLI (`gh`) jika tersedia. Buat file sementara yang unik dan catat path yang dicetak:
 
 ```bash
-mktemp /tmp/issue-body-XXXXXX.md
+mktemp /tmp/issue-body.XXXXXX
 ```
 
 Isi file di path tersebut dengan body draft final yang telah disetujui, atau draft final jika user meminta publikasi tanpa pratinjau. Pastikan file berisi teks selain spasi atau baris kosong. Pada panggilan Bash untuk publikasi, isi `BODY_FILE` dengan path persis yang dicatat dan tetapkan kembali `ISSUE_REPO` yang sama jika memakai shell baru:
@@ -96,6 +96,7 @@ gh issue create \
   --repo "$ISSUE_REPO" \
   --title "<judul singkat berbahasa Indonesia, diawali kata kerja>" \
   --body-file "$BODY_FILE"
+rm -f "$BODY_FILE"
 ```
 
 Jika jenis pekerjaan dan konvensi repo jelas, periksa label yang tersedia dengan `gh label list --repo "$ISSUE_REPO"`, lalu tambahkan `--label "<label-yang-sesuai>"` saat membuat issue. Jika tidak ada label yang cocok atau kategorinya tidak jelas, buat tanpa label. Jika `gh` atau akses repository tidak tersedia, sampaikan kendalanya dan berikan body issue siap salin; jangan mengklaim issue sudah dibuat. Setelah berhasil, berikan URL issue kepada user.
@@ -177,7 +178,7 @@ Verifikasi semua dependensi sebelum memulai tugas yang membutuhkannya. Jika suat
 - [Pekerjaan lanjutan yang konkret, terpisah dari issue ini. Tautkan issue terkait jika sudah ada.]
 ```
 
-Hilangkan “Kriteria Penerimaan Keseluruhan” jika semua hasil sudah tercakup dan tidak ada pemeriksaan tingkat proyek tambahan. Hilangkan “Tindak Lanjut” jika tidak ada pekerjaan lanjutan; bagian ini tidak perlu mengulang “Tidak Termasuk”. Jika repository mewajibkan template issue, ikuti template tersebut sambil mempertahankan informasi yang relevan.
+Hilangkan “Kriteria Penerimaan Keseluruhan” jika semua hasil sudah tercakup dan tidak ada pemeriksaan tingkat proyek tambahan. Hilangkan “Tindak Lanjut” jika tidak ada pekerjaan lanjutan; bagian ini tidak perlu mengulang “Tidak Termasuk”. Untuk “Pertanyaan Terbuka”, biarkan berisi “Tidak ada.” atau hilangkan jika seluruh pertanyaan sudah terjawab pada versi final. Jika repository mewajibkan template issue, ikuti template tersebut sambil mempertahankan informasi yang relevan.
 
 ## Aturan Penulisan
 
