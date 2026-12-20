@@ -81,15 +81,16 @@ Jika user meminta dibuatkan issue, tetapkan `ISSUE_REPO` dalam format `host/owne
 
 ### 8. Buat issue
 
-Gunakan GitHub CLI (`gh`) jika tersedia. Buat file sementara yang unik:
+Gunakan GitHub CLI (`gh`) jika tersedia. Buat file sementara yang unik dan catat path yang dicetak:
 
 ```bash
-BODY_FILE=$(mktemp /tmp/issue-body-XXXXXX.md)
+mktemp /tmp/issue-body-XXXXXX.md
 ```
 
-Isi file pada path di `$BODY_FILE` dengan body draft final yang telah disetujui, atau draft final jika user meminta publikasi tanpa pratinjau. Pastikan file berisi teks selain spasi atau baris kosong. Baru jalankan:
+Isi file di path tersebut dengan body draft final yang telah disetujui, atau draft final jika user meminta publikasi tanpa pratinjau. Pastikan file berisi teks selain spasi atau baris kosong. Pada panggilan Bash untuk publikasi, isi `BODY_FILE` dengan path persis yang dicatat dan tetapkan kembali `ISSUE_REPO` yang sama jika memakai shell baru:
 
 ```bash
+BODY_FILE='<path-yang-dicetak-mktemp>'
 grep -q '[^[:space:]]' "$BODY_FILE" &&
 gh issue create \
   --repo "$ISSUE_REPO" \

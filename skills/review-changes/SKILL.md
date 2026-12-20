@@ -111,13 +111,13 @@ Lewati langkah ini untuk mode lokal atau jika user tidak meminta publikasi revie
 
 Sebelum mengirim review PR yang diminta, periksa kembali SHA base dan head lewat API pada target PR yang sama. Jika salah satunya berubah sejak diff ditinjau, periksa kembali diff dan aturan yang terdampak, lalu perbarui temuan, lokasi, serta SHA. Jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci PR.
 
-Gunakan **Format Body Review GitHub** untuk field `body`. Kirim body, event, dan seluruh komentar inline dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Tulis payload JSON ke file sementara yang unik:
+Gunakan **Format Body Review GitHub** untuk field `body`. Kirim body, event, dan seluruh komentar inline dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Buat file sementara yang unik dan catat path yang dicetak:
 
 ```bash
-REVIEW_JSON=$(mktemp "/tmp/review-${PR_NUMBER}-XXXXXX.json")
+mktemp "/tmp/review-${PR_NUMBER}-XXXXXX.json"
 ```
 
-Contoh struktur payload:
+Tulis payload JSON ke path tersebut. Contoh struktur payload:
 
 ```json
 {
@@ -135,9 +135,10 @@ Contoh struktur payload:
 }
 ```
 
-Isi `event` dengan salah satu nilai `APPROVE`, `REQUEST_CHANGES`, atau `COMMENT` sesuai keputusan dan izin. Jika tidak ada komentar inline, hilangkan field `comments` (atau kirim array kosong). Kirim dengan:
+Isi `event` dengan salah satu nilai `APPROVE`, `REQUEST_CHANGES`, atau `COMMENT` sesuai keputusan dan izin. Jika tidak ada komentar inline, hilangkan field `comments` (atau kirim array kosong). Pada panggilan Bash untuk pengiriman, isi `REVIEW_JSON` dengan path persis yang dicatat dan tetapkan kembali tuple target PR yang sama jika memakai shell baru:
 
 ```bash
+REVIEW_JSON='<path-yang-dicetak-mktemp>'
 gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER/reviews" --input "$REVIEW_JSON"
 ```
 
