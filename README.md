@@ -16,6 +16,8 @@ Kumpulan skill untuk membantu alur kerja pengembangan perangkat lunak dengan age
 
 Pilih model secara manual sebelum setiap tahap (di Pi, gunakan `/model`). Skill tidak memilih atau mengganti model.
 
+Ketiga skill memakai urutan laporan akhir yang sama: **Ringkasan → Verifikasi → Status Publikasi → Langkah Berikutnya**. Isi tetap sesuai tahap: rencana menjelaskan cara menguji, implementasi mencatat hasil uji, dan review menilai bukti serta memberi keputusan. Pertahankan ID tugas dari rencana agar hasil implementasi dan review bisa ditelusuri. Format laporan ke user tidak menggantikan template issue atau PR.
+
 ## Penggunaan
 
 Salin direktori skill yang ingin digunakan ke direktori skill yang didukung agen AI Anda. Contohnya, untuk Codex, salin direktori tersebut ke `~/.codex/skills/`, lalu mulai ulang sesi agar skill ditemukan. Panggil skill berdasarkan namanya atau jelaskan pekerjaan yang sesuai dengan deskripsinya.

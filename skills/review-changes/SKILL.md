@@ -34,9 +34,10 @@ Tetapkan `PR_HOST`, `PR_REPO` (`owner/repo`), dan `PR_NUMBER` dari URL atau refe
 gh pr view "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --json url,number,title,body,author,headRefName,baseRefName,headRefOid,additions,deletions,changedFiles,closingIssuesReferences,statusCheckRollup,reviews,comments
 gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER" --jq '[.base.sha, .head.sha] | @tsv'
 gh pr diff "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO"
+gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER" --jq '[.base.sha, .head.sha] | @tsv'
 ```
 
-Cocokkan `url` yang dikembalikan dengan target dan `.head.sha` API dengan `headRefOid`. Jika SHA berbeda, ambil ulang konteks. Catat jumlah perubahan (`additions` + `deletions`), issue yang ditutup, status CI, serta SHA base dan head untuk mengikat review ke revisi yang benar. Untuk re-review, baca `reviews`, `comments`, dan seluruh halaman komentar inline sebelum menyimpulkan temuan Blocker/Mayor sebelumnya sudah ditangani:
+Cocokkan `url` dengan target, `.head.sha` API dengan `headRefOid`, serta pasangan SHA base/head sebelum dan sesudah mengambil diff. Berlaku juga jika review hanya dilaporkan ke user. Jika ada perbedaan, abaikan snapshot itu dan ambil ulang metadata serta diff. Jika tidak bisa mendapat pasangan SHA yang cocok, laporkan keterbatasannya tanpa memberi keputusan menyeluruh. Jika cocok, catat ukuran perubahan (`additions` + `deletions`), issue yang ditutup, status CI, serta SHA base dan head. Untuk re-review, baca `reviews`, `comments`, dan seluruh halaman komentar inline sebelum menyimpulkan temuan Blocker/Mayor sebelumnya sudah ditangani:
 
 ```bash
 gh api --hostname "$PR_HOST" --paginate "repos/$PR_REPO/pulls/$PR_NUMBER/comments"
@@ -58,7 +59,9 @@ Jika versi `gh` tidak mendukung `closingIssuesReferences`, ulangi pembacaan tanp
 
 ### 3. Periksa kesesuaian dengan spesifikasi
 
-Periksa apakah setiap tugas dan kriteria penerimaan telah dipenuhi, keputusan teknis dipatuhi, perubahan tetap dalam scope, dan perbedaan dari rencana memiliki alasan yang dapat diterima. Perbedaan yang memengaruhi perilaku atau acceptance criteria dapat menjadi temuan.
+Tetapkan cakupan review dari permintaan user dan spesifikasi. Untuk PR parsial yang cakupannya dinyatakan jelas, bedakan kriteria yang dijanjikan PR dari kriteria yang sengaja ditunda ke PR lain. Kriteria di luar cakupan PR bukan temuan hanya karena belum dikerjakan. Jika batasnya tidak jelas, jangan menganggap kriteria tersisa di luar cakupan atau terpenuhi; catat ketidakjelasannya.
+
+Periksa apakah tugas dan kriteria dalam cakupan telah dipenuhi, keputusan teknis dipatuhi, perubahan tidak melebar, dan perbedaan dari rencana memiliki alasan yang dapat diterima. Status draft tidak mengubah kriteria yang sudah dijanjikan PR.
 
 Lakukan dua lintasan secara eksplisit: (1) **Sumbu Spesifikasi (Kesesuaian Rencana atau Issue)** dan (2) **Sumbu Kualitas & Standar Kode**. Laporkan status masing-masing sumbu secara terpisah pada ringkasan agar kode rapi yang melenceng dari spec tidak tersamarkan (dan sebaliknya). Catat kriteria yang belum diperiksa sebagai belum diketahui, bukan terpenuhi atau gagal, lalu gabungkan temuan duplikat antar lintasan. Review independen boleh digunakan untuk perubahan berisiko tinggi jika tersedia dan diizinkan; tetap lakukan kedua lintasan sendiri jika tidak.
 
@@ -82,7 +85,7 @@ Gunakan instruksi dan konvensi terdokumentasi (`AGENTS.md`, `CONTRIBUTING.md`, s
 
 ### 5. Periksa bukti verifikasi
 
-Untuk review lokal, cocokkan hasil test dengan snapshot yang ditinjau. Jalankan pemeriksaan aman yang relevan bila perlu, pada snapshot yang benar. Bedakan bukti yang dilaporkan implementor, yang dijalankan ulang, dan yang belum tersedia atau sudah kedaluwarsa. Untuk review PR, periksa `statusCheckRollup`: catat check gagal sebagai Blocker kecuali ada bukti kuat penyebabnya tidak terkait perubahan; bedakan dari check yang masih berjalan atau tidak tersedia.
+Untuk review lokal, cocokkan hasil test dengan snapshot yang ditinjau. Jalankan pemeriksaan aman yang relevan bila perlu, pada snapshot yang benar. Bedakan bukti yang dilaporkan implementor, yang dijalankan ulang, dan yang belum tersedia atau sudah kedaluwarsa. Untuk review PR, baca `statusCheckRollup` dan bedakan check wajib dari opsional, misalnya dengan `gh pr checks "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --required`. Check wajib yang gagal memblokir merge; jelaskan jika penyebabnya tidak terkait diff. Untuk check opsional yang gagal, nilai dampak yang terbukti, bukan status merah saja. Bedakan hasil ini dari check yang masih berjalan atau tidak tersedia. Jika tidak bisa memastikan mana yang wajib, nyatakan batasannya dan jangan mengklaim semua syarat merge terpenuhi.
 
 ### 6. Klasifikasikan temuan
 
@@ -97,18 +100,18 @@ Aturan keputusan:
 
 - Nilai tingkat keparahan berdasarkan **dampak nyata bagi pengguna atau sistem**, bukan semata-mata tertulis atau tidaknya kasus tersebut di issue; diamnya issue bukan izin untuk bug, crash, atau celah keamanan.
 - Ada Blocker: **Request changes**.
-- Kriteria penerimaan belum terpenuhi: minimal **Request changes**.
+- Kriteria penerimaan dalam cakupan yang terbukti tidak terpenuhi: **Request changes**. Kriteria yang belum diperiksa atau di luar cakupan bukan kegagalan.
 - Tidak ada Blocker tetapi ada Mayor signifikan: **Request changes** atau **Comment**, sesuai dampaknya dan jelaskan alasannya.
 - Review parsial tanpa Blocker atau Mayor signifikan: **Comment**, sebutkan bagian yang belum diperiksa. Review parsial tetap dapat menghasilkan **Request changes** untuk temuan yang sudah terbukti.
 - Hanya Minor/Nit atau tidak ada temuan, dan cakupan review memadai: **Approve** atau **Comment**, sesuai hasil review.
 
 ### 7. Kirim ke GitHub hanya jika diminta
 
-Lewati langkah ini untuk mode lokal atau jika user tidak meminta publikasi review. Untuk mode lokal, gunakan keputusan dalam bentuk rekomendasi: **Siap dibuka sebagai PR**, **Perlu perbaikan**, atau **Review belum lengkap**. Jangan menyatakan siap jika ada Blocker atau cakupan belum memadai.
+Lewati langkah ini untuk mode lokal atau jika user tidak meminta publikasi review. Untuk mode lokal, gunakan **Perlu perbaikan** jika ada temuan yang memblokir, **Review belum lengkap** jika cakupan belum memadai, atau **Siap dibuka sebagai PR** jika cakupan memadai dan tidak ada temuan yang memblokir. Jika review menjadi syarat publikasi, kesiapan hanya berlaku untuk commit final yang sudah ditinjau.
 
 Sebelum mengirim review PR yang diminta, periksa kembali SHA base dan head lewat API pada target PR yang sama. Jika salah satunya berubah sejak diff ditinjau, periksa kembali diff dan aturan yang terdampak, lalu perbarui temuan, lokasi, serta SHA. Jika tidak dapat menyelesaikannya, laporkan bahwa review belum selesai dan jangan kirim keputusan menyeluruh. Pengecekan ini mengurangi risiko perubahan bersamaan, tetapi tidak mengunci PR.
 
-Kirim ringkasan review, keputusan utama, dan seluruh komentar inline secara atomik dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Tulis payload JSON ke file sementara yang unik:
+Gunakan **Format Body Review GitHub** untuk field `body`. Kirim body, event, dan seluruh komentar inline dalam satu panggilan GitHub API agar terikat pada satu `commit_id` dan tidak memecah notifikasi. Tulis payload JSON ke file sementara yang unik:
 
 ```bash
 REVIEW_JSON=$(mktemp "/tmp/review-${PR_NUMBER}-XXXXXX.json")
@@ -119,8 +122,8 @@ Contoh struktur payload:
 ```json
 {
   "commit_id": "<headRefOid-yang-ditinjau>",
-  "event": "APPROVE | REQUEST_CHANGES | COMMENT",
-  "body": "<body review berbahasa Indonesia>",
+  "event": "COMMENT",
+  "body": "<Markdown sesuai Format Body Review GitHub>",
   "comments": [
     {
       "path": "path/to/file",
@@ -132,7 +135,7 @@ Contoh struktur payload:
 }
 ```
 
-Jika tidak ada komentar inline, hilangkan field `comments` (atau kirim array kosong). Kirim dengan:
+Isi `event` dengan salah satu nilai `APPROVE`, `REQUEST_CHANGES`, atau `COMMENT` sesuai keputusan dan izin. Jika tidak ada komentar inline, hilangkan field `comments` (atau kirim array kosong). Kirim dengan:
 
 ```bash
 gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER/reviews" --input "$REVIEW_JSON"
@@ -151,43 +154,61 @@ Jika login sama dengan author, gunakan event `COMMENT`, tetap tulis keputusan ya
 
 ### 8. Laporkan kepada user
 
-Ringkas keputusan, temuan per tingkat, cakupan, dan bukti verifikasi. Untuk mode lokal, sertakan SHA base dan head, perubahan belum di-commit yang tercakup jika ada, serta rekomendasi sebelum membuka PR. Jika review menjadi syarat publikasi, tinjau commit final terhadap merge-base dari base branch tujuan dan tandai snapshot sebagai **belum siap dipublikasikan** bila masih mencakup perubahan belum di-commit. Untuk mode PR, sertakan URL dan jelaskan apakah hasil hanya dilaporkan ke user atau sudah dikirim ke GitHub.
+Gunakan **Format Laporan Akhir**, termasuk untuk review parsial. Jika review menjadi syarat publikasi, tinjau commit final terhadap merge-base dari base branch tujuan dan tandai snapshot sebagai **belum siap dipublikasikan** bila masih mencakup perubahan belum di-commit.
 
-## Format Review
+## Format Body Review GitHub
+
+Tulis body dalam Bahasa Indonesia agar keputusan dan bukti bisa dipahami tanpa membaca semua komentar inline. Pakai komentar inline untuk detail per baris. Masukkan temuan penting yang tidak bisa diberi lokasi inline ke body, dengan dampak dan saran perbaikan.
+
+```markdown
+## Keputusan
+[Keputusan dan alasan singkat. Jika event COMMENT karena akun aktif adalah pembuat PR, tulis rekomendasi dan jelaskan bahwa keputusan formal belum diberikan.]
+
+## Cakupan
+[Sumber tugas jika ada, SHA base dan head, bagian yang ditinjau, serta bagian yang belum ditinjau jika parsial.]
+
+## Temuan Utama
+[Dampak utama per tingkat keparahan, dengan ID tugas atau lokasi jika tersedia. Tulis “Tidak ada temuan” jika memang tidak ada.]
+
+## Verifikasi
+[Hasil uji atau CI yang mendukung keputusan, sumber bukti, serta pemeriksaan yang belum dilakukan atau bukti yang belum tersedia.]
+```
+
+**Contoh review parsial (ilustrasi):** `COMMENT` — draft menyatakan hanya mencakup `T1`; `T2` dan kriteria lintas tugas ditunda ke PR lain. Catat bahwa hasil `200` dan status `CANCELLED` dilaporkan implementor jika belum diuji ulang. Jika draft justru menjanjikan `T2` tetapi perubahan itu tidak ada, catat kriteria `T2` sebagai tidak terpenuhi dan gunakan `Request changes`.
+
+## Format Laporan Akhir
+
+Gunakan format ini dalam Bahasa Indonesia untuk respons ke user. Pertahankan ID tugas dari sumber; jika tidak ada, sebutkan judul atau kriterianya. Status publikasi mengacu pada pengiriman review, bukan keberadaan PR.
 
 ```markdown
 ## Ringkasan
-[Kesesuaian dengan spesifikasi, ukuran perubahan, cakupan, dan bukti verifikasi.]
+- **Sumber tugas:** [Tautan, path, ringkasan instruksi, atau “Tidak ada spesifikasi”.]
+- **Cakupan:** [Ukuran perubahan, SHA base/head, bagian yang belum ditinjau, dan perubahan belum di-commit yang disertakan atau dikecualikan. Tambahkan URL PR untuk mode PR.]
 - **Sumbu Spesifikasi:** [Lulus / Perlu Perbaikan / Belum Ditinjau / Tidak Ada Spesifikasi]
 - **Sumbu Kualitas & Standar:** [Lulus / Perlu Perbaikan / Belum Ditinjau]
-- **Cakupan:** [Bagian yang sudah dan belum ditinjau, jika parsial.]
+- **Keputusan:** [Rekomendasi lokal atau keputusan review PR, dan alasannya.]
 
-## Kesesuaian dengan Spesifikasi
-- [x] T1: [kriteria] terpenuhi.
-- [ ] T2: [kriteria] tidak terpenuhi. *Alasan:* [penjelasan spesifik].
-- T3: [kriteria] belum ditinjau. *Alasan:* [batas cakupan atau kendala].
+### Kesesuaian dengan Spesifikasi
+- T1: [kriteria] — **Terpenuhi**. [Bukti.]
+- T2: [kriteria] — **Tidak terpenuhi**. [Alasan.]
+- T3: [kriteria] — **Belum diperiksa**. [Kendala atau bukti yang kurang.]
+- T4: [kriteria] — **Di luar cakupan PR**. [Bagian yang sengaja ditunda, jika ada.]
 
-## Temuan
+### Temuan
+- **🔴 Blocker — `path/to/file:42`**: [Masalah dan dampaknya]. *Saran:* [Perbaikan konkret].
+- [Kelompokkan sisanya menurut tingkat Mayor, Minor, atau Nit.]
 
-### 🔴 Blocker
-- **`path/to/file:42`**: [Masalah dan dampaknya].
-  *Saran:* [Perbaikan konkret].
+### Hal yang Sudah Baik
+- [Satu atau dua hal spesifik, jika ada.]
 
-### 🟠 Mayor
-- **`path/to/file:87`**: [Masalah dan dampaknya].
-  *Saran:* [Perbaikan konkret].
+## Verifikasi
+[Per perintah, langkah, atau check CI: Lulus / Gagal / Belum dijalankan bila relevan. Bedakan bukti implementor, uji ulang, check berjalan, dan bukti yang belum tersedia atau kedaluwarsa.]
 
-### 🟡 Minor
-- **`path/to/file:15`**: [Masalah/saran].
+## Status Publikasi
+[Lokal (tidak dipublikasikan) jika pengiriman tidak diminta / Dipublikasikan: URL dan event yang benar-benar terkirim / Gagal: kendala / Ditahan: alasan.]
 
-### 💭 Nit
-- [Saran opsional].
-
-## Hal yang Sudah Baik
-- [Satu atau dua hal spesifik yang sudah dikerjakan dengan baik.]
-
-## Keputusan
-**[Rekomendasi lokal atau keputusan review PR]**. [Alasan singkat.]
+## Langkah Berikutnya
+[Perbaikan, review lanjutan, atau tindakan berikutnya. Tulis “Tidak ada” jika selesai.]
 ```
 
 Pakai “Belum Ditinjau” jika cakupan suatu sumbu belum cukup untuk menyimpulkan lulus atau gagal. Temuan yang sudah terbukti tetap dilaporkan. Jika kategori temuan kosong, tulis “Tidak ada” atau hilangkan bagiannya. Jika tidak ada temuan, katakan dengan jelas.

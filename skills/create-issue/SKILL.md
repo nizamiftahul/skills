@@ -67,15 +67,15 @@ Untuk setiap langkah verifikasi, cantumkan kondisi lulus yang dapat diamati, ter
 
 Lakukan pemeriksaan akhir sebelum menampilkan plan:
 
-1. **Cakupan permintaan:** setiap kebutuhan user terpetakan ke tugas `T[n]` atau tercatat di bagian “Tidak Termasuk” / “Di Luar Scope”.
+1. **Cakupan permintaan:** setiap kebutuhan user terpetakan ke tugas `T[n]` atau tercatat di bagian “Tidak Termasuk”. Untuk hasil lintas tugas, kaitkan kriteria penerimaan keseluruhan ke ID tugas yang relevan dan sebutkan cara membuktikannya.
 2. **Konsistensi lintas tugas:** istilah, nama fungsi/endpoint, tipe data, dan kontrak interface antar tugas cocok dan sesuai codebase.
 3. **Tanpa placeholder samar:** ganti frasa seperti “tangani edge case” atau “tambahkan validasi secukupnya” dengan kondisi spesifik.
 4. **Mode kegagalan dan invarian:** identifikasi 3 sampai 5 kondisi gagal atau invarian penting yang mudah lolos dari happy path (misalnya transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait.
-5. **Siap diserahkan:** plan memuat tujuan, ruang lingkup, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi terukur, kriteria objektif, risiko, serta follow-up. Tugas kompleks sudah punya rencana detail yang dapat diakses. Jika keputusan desain penting belum jelas, selesaikan dengan user sebelum menyatakan tugas siap dikerjakan. Tulis dalam Bahasa Indonesia tanpa implementasi lengkap.
+5. **Siap diserahkan:** plan memuat tujuan, ruang lingkup, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi terukur, kriteria objektif, risiko, serta tindak lanjut jika ada. Tugas kompleks sudah punya rencana detail yang dapat diakses. Jika keputusan desain penting belum jelas, selesaikan dengan user sebelum menyatakan tugas siap dikerjakan. Tulis dalam Bahasa Indonesia tanpa implementasi lengkap.
 
 ### 7. Serahkan rencana atau minta persetujuan publikasi
 
-Jika user hanya meminta rencana, tampilkan rencana (atau simpan ke file Markdown jika diminta) dan berhenti. Jangan membuat GitHub issue.
+Jika user hanya meminta rencana, tampilkan rencana (atau simpan ke file Markdown jika diminta), lalu serahkan dengan **Format Laporan Akhir**. Jangan membuat GitHub issue.
 
 Jika user meminta dibuatkan issue, tetapkan `ISSUE_REPO` dalam format `host/owner/repo` dari referensi user atau konteks yang jelas. Tanyakan jika repo tujuan ambigu. Tampilkan repo tujuan dan draft final (judul, body, ruang lingkup, isi tugas, keputusan teknis, serta pertanyaan terbuka), lalu tunggu persetujuan atas keduanya. Jika user telah menyetujui draft dan repo yang sama atau meminta publikasi tanpa pratinjau, tidak perlu persetujuan ulang; repo tujuan tetap harus dipastikan.
 
@@ -88,13 +88,30 @@ BODY_FILE=$(mktemp /tmp/issue-body-XXXXXX.md)
 gh issue create \
   --repo "$ISSUE_REPO" \
   --title "<judul singkat berbahasa Indonesia, diawali kata kerja>" \
-  --body-file "$BODY_FILE" \
-  --label "enhancement"
+  --body-file "$BODY_FILE"
 ```
 
-Jika label `enhancement` tidak tersedia, periksa label dengan `gh label list --repo "$ISSUE_REPO"`, pilih label yang sesuai, atau buat issue tanpa label. Selalu gunakan repo tujuan yang sama saat mencoba lagi. Jika `gh` atau akses repository tidak tersedia, sampaikan kendalanya dan berikan body issue siap salin; jangan mengklaim issue sudah dibuat. Setelah berhasil, berikan URL issue kepada user.
+Jika jenis pekerjaan dan konvensi repo jelas, periksa label yang tersedia dengan `gh label list --repo "$ISSUE_REPO"`, lalu tambahkan `--label "<label-yang-sesuai>"` saat membuat issue. Jika tidak ada label yang cocok atau kategorinya tidak jelas, buat tanpa label. Jika `gh` atau akses repository tidak tersedia, sampaikan kendalanya dan berikan body issue siap salin; jangan mengklaim issue sudah dibuat. Setelah berhasil, berikan URL issue kepada user.
 
-## Format Body Issue
+## Format Laporan Akhir
+
+Gunakan format ini dalam Bahasa Indonesia untuk respons ke user, termasuk saat meminta persetujuan. Tampilkan judul dan draft jika perlu ditinjau, atau tautkan file Markdown yang sudah disimpan. Format di bawah bukan pengganti isi rencana atau body issue.
+
+```markdown
+## Ringkasan
+[Tujuan, sumber permintaan, dan lokasi rencana/draft jika ada.]
+
+## Verifikasi
+[Belum dijalankan (baru direncanakan): perintah atau langkah, kondisi lulus, dan ID tugas. Pemeriksaan draft bukan hasil uji implementasi.]
+
+## Status Publikasi
+[Lokal (tidak dipublikasikan) / Menunggu persetujuan: repo tujuan / Dipublikasikan: URL issue / Gagal: aksi dan kendala.]
+
+## Langkah Berikutnya
+[Implementasi, persetujuan, atau keputusan yang dibutuhkan. Tulis “Tidak ada” jika selesai.]
+```
+
+## Format Rencana dan Body Issue
 
 ```markdown
 ## Konteks
@@ -109,7 +126,7 @@ Hasil akhir yang diharapkan dalam 1 sampai 3 kalimat.
 - ...
 
 ### Tidak Termasuk
-- ...
+- [Batas pekerjaan yang sengaja tidak dikerjakan dalam issue ini.]
 
 ## Keputusan Teknis
 Keputusan berikut sudah final. Implementor tidak boleh mengubahnya tanpa konfirmasi.
@@ -140,9 +157,8 @@ Verifikasi semua dependensi sebelum memulai tugas yang membutuhkannya. Jika suat
 ...
 
 ## Kriteria Penerimaan Keseluruhan
-- [ ] Semua tugas selesai dan kriterianya terpenuhi.
-- [ ] Pemeriksaan proyek yang relevan lulus.
-- [ ] Tidak ada perubahan di luar ruang lingkup.
+- [ ] `T1` + `T2`: [Hasil lintas tugas yang dapat diamati]. Verifikasi: [perintah atau langkah]; lulus jika [hasil yang diharapkan].
+- [ ] [Pemeriksaan tingkat proyek yang benar-benar diperlukan, jika ada]; lulus jika [hasil yang diharapkan].
 
 ## Mode Kegagalan & Invarian (Fokus Uji)
 - [Kondisi gagal atau invarian kritis, misalnya transisi status ilegal / duplikasi / input kosong] → diuji di `T[n]`.
@@ -150,11 +166,11 @@ Verifikasi semua dependensi sebelum memulai tugas yang membutuhkannya. Jika suat
 ## Risiko dan Catatan untuk Implementor
 - [Risiko nyata dan cara menghindarinya].
 
-## Di Luar Scope (Follow-up)
-- [Pekerjaan yang sengaja tidak dimasukkan dan dapat dibuat issue baru].
+## Tindak Lanjut
+- [Pekerjaan lanjutan yang konkret, terpisah dari issue ini. Tautkan issue terkait jika sudah ada.]
 ```
 
-Sesuaikan format jika repository memiliki template issue yang wajib dipakai, dengan tetap mempertahankan informasi penting di atas.
+Hilangkan “Kriteria Penerimaan Keseluruhan” jika semua hasil sudah tercakup dan tidak ada pemeriksaan tingkat proyek tambahan. Hilangkan “Tindak Lanjut” jika tidak ada pekerjaan lanjutan; bagian ini tidak perlu mengulang “Tidak Termasuk”. Jika repository mewajibkan template issue, ikuti template tersebut sambil mempertahankan informasi yang relevan.
 
 ## Aturan Penulisan
 
@@ -171,8 +187,9 @@ Sesuaikan format jika repository memiliki template issue yang wajib dipakai, den
 - **Dependensi:** Tidak ada.
 - **File terkait:** File handler, service, dan test order yang ditemukan di repository.
 - **Pola acuan:** Ikuti endpoint konfirmasi order yang sudah ada.
-- **Verifikasi:** Jalankan test unit modul order yang relevan.
+- **Verifikasi:** Kirim permintaan pembatalan untuk satu order `PENDING` dan satu order `SHIPPED`. Periksa respons dan baca ulang status kedua order.
 - **Kriteria penerimaan:**
   - [ ] Order `PENDING` berubah menjadi `CANCELLED` dan endpoint mengembalikan `200`.
-  - [ ] Order dengan status selain `PENDING` mengembalikan `409` dengan kode `ORDER_NOT_CANCELLABLE`.
-  - [ ] Test untuk kedua kasus tersedia dan lulus.
+  - [ ] Order `SHIPPED` tetap `SHIPPED` dan endpoint mengembalikan `409` dengan kode `ORDER_NOT_CANCELLABLE`.
+
+**Contoh kriteria lintas tugas:** Jika `T2` menampilkan status order di halaman detail, `T1` + `T2` lulus jika halaman menunjukkan `CANCELLED` setelah order `PENDING` dibatalkan lewat API dan halaman dimuat ulang. Ini berbeda dari uji `T1` yang hanya memeriksa respons API dan data.

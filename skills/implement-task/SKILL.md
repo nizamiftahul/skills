@@ -15,24 +15,71 @@ description: Kerjakan dan verifikasi perubahan kode dari rencana Markdown atau d
    - Sebelum push atau membuka PR, cocokkan SHA head lokal dan merge-base terhadap base branch tujuan yang telah diverifikasi dengan SHA laporan review. Pastikan review mencakup commit final, bukan perubahan belum di-commit. Jika tidak cocok, hentikan publikasi dan tinjau ulang bagian yang belum tercakup.
    - Tepat sebelum membuka PR, verifikasi SHA branch sumber pada repo remote yang akan dipakai, termasuk fork (`git ls-remote --exit-code "$SOURCE_REMOTE" "refs/heads/$SOURCE_BRANCH"`). Gunakan repo dan branch sumber itu secara eksplisit. Jika SHA remote tidak sama dengan head yang ditinjau atau tidak bisa diverifikasi, jangan buka PR.
    - Setelah PR dibuat, cek `headRefOid` dari PR yang baru dibuat. Jika berbeda dari SHA yang ditinjau atau tidak bisa diverifikasi, laporkan bahwa PR sudah dibuat tetapi hasil review belum berlaku untuk head PR; jangan menyatakan PR sudah lolos review.
-6. **Laporkan hasil.** Tulis dalam Bahasa Indonesia: perubahan, kriteria selesai/belum, hasil verifikasi akhir, keputusan yang perlu diketahui, dan blocker. Untuk handoff ke `review-changes`, sertakan sumber tugas, ref atau SHA base dan head, dan perubahan yang masih belum di-commit. Bedakan hasil lokal dari yang sudah dipublikasikan. Jangan memilih model atau memulai review atas nama user.
+6. **Laporkan hasil.** Gunakan **Format Laporan Akhir**, termasuk jika pekerjaan terblokir. Pertahankan ID tugas atau referensi temuan dari sumber; jika tidak ada, sebutkan judul atau kriterianya. Jangan memilih model atau memulai review atas nama user.
 
 ## Sumber Tugas
 
 ### File, dokumen lain, atau instruksi langsung
 
-Baca sumber yang dirujuk, termasuk kriteria dan file terkait. Jika tidak ada format tugas formal, gunakan hasil yang diminta sebagai kriteria yang dapat diperiksa. Tidak perlu `gh` untuk pekerjaan lokal. Jika user meminta PR, ikuti template repo dan praktik publikasi pada bagian **GitHub issue**, tanpa menambahkan tautan issue yang tidak ada.
+Baca sumber yang dirujuk, termasuk kriteria dan file terkait. Jika tidak ada format tugas formal, gunakan hasil yang diminta sebagai kriteria yang dapat diperiksa. Tidak perlu `gh` untuk pekerjaan lokal. Jika user meminta PR, ikuti **Format Body PR** dan praktik publikasi pada bagian **GitHub issue**, tanpa menambahkan tautan issue yang tidak ada.
 
 ### GitHub issue
 
-- Gunakan `gh` pada repo issue yang benar. Baca deskripsi dan komentar, misalnya `gh issue view <nomor> --json title,body,comments`. Cocokkan revisi rencana dengan permintaan user, periksa referensi dependensi dan siklus, lalu gunakan branch kerja terpisah dari base yang benar sesuai aturan repo.
+- Baca deskripsi dan komentar dengan `gh issue view "$ISSUE_URL" --json title,body,comments`. Jika user hanya memberi nomor, pastikan `ISSUE_REPO` (`host/owner/repo`), lalu gunakan `gh issue view "$ISSUE_NUMBER" --repo "$ISSUE_REPO" --json title,body,comments`. Tanyakan jika target ambigu. Cocokkan revisi rencana dengan permintaan user, periksa referensi dependensi dan siklus, lalu gunakan branch kerja terpisah dari base yang benar sesuai aturan repo.
 - Jalankan rencana detail di issue atau dokumen tertaut yang sesuai dengan ruang lingkup dan kriteria penerimaan. Pilih detail kode yang tidak mengubah kontrak sesuai pola repo. Jika ada keputusan desain, dependensi, atau verifikasi penting yang belum jelas, laporkan ID/judul tugas, temuan dari kode, dan keputusan yang masih dibutuhkan. Kembalikan bagian itu ke user atau perencana; jangan mengganti desain dengan tebakan. Tahan hanya tugas itu dan tugas yang bergantung padanya; lanjutkan tugas independen yang aman.
 - Sebelum push, tinjau perubahan yang akan terlihat pada PR dengan `git diff <base-ref>...HEAD`, menggunakan ref base yang benar, bukan `git diff` tanpa ref.
-- Jika diminta membuat PR, gunakan base dan remote yang benar. Isi judul dan body PR dalam Bahasa Indonesia; ikuti template repo, sertakan `Closes #<nomor>` untuk issue di repo yang sama (atau referensi lengkap untuk repo lain), perubahan per tugas, bukti uji, serta risiko dan rollback bila relevan. Jika belum selesai atau verifikasi terblokir, buka draft hanya jika publikasi diminta dan hasil parsial layak ditinjau; jelaskan blocker.
+- Jika diminta membuat PR, gunakan base dan remote yang benar serta ikuti **Format Body PR**. Jika belum selesai atau verifikasi terblokir, buka draft hanya jika publikasi diminta dan hasil parsial layak ditinjau; jelaskan blocker.
 
 ### Feedback pull request
 
-- Baca metadata PR, review, komentar, dan issue acuan jika ada. Ambil komentar inline dengan `gh api --paginate 'repos/<owner>/<repo>/pulls/<nomor>/comments'` setelah mengganti placeholder dengan **repo tempat PR dibuka**. Catat SHA head awal dan pasangan **repo sumber + branch sumber** (`headRepository`, `headRepositoryOwner`, `headRefName`), termasuk untuk fork.
+- Tetapkan `PR_HOST`, `PR_REPO` (`owner/repo` tempat PR dibuka), dan `PR_NUMBER` dari referensi user; tanyakan jika ambigu. Gunakan target yang sama saat membaca, memeriksa ulang, atau membalas PR. Cocokkan URL yang dikembalikan dengan target. Catat SHA head awal dan pasangan **repo sumber + branch sumber**, termasuk untuk fork; repo sumber adalah tujuan push, bukan target API review. Jika ada issue acuan, baca dari URL issue itu sendiri.
+
+  ```bash
+  gh pr view "$PR_NUMBER" --repo "$PR_HOST/$PR_REPO" --json url,headRefOid,headRepository,headRepositoryOwner,headRefName,body,reviews,comments
+  gh api --hostname "$PR_HOST" --paginate "repos/$PR_REPO/pulls/$PR_NUMBER/comments"
+  ```
 - Kelompokkan feedback menjadi valid, opsional, perlu klarifikasi, atau ditolak. Uji temuan terhadap kode dan kontrak yang ada; kerjakan temuan valid mulai dari dampak terbesar. Klarifikasi feedback yang ambigu atau bertentangan sebelum mengubah bagian terdampak. Catat alasan teknis bila temuan ditolak atau ditunda.
 - Kerjakan dari head PR yang terverifikasi. Sebelum push, tinjau `git diff <head-awal-PR>..HEAD` dan commit perbaikannya. Verifikasi ulang URL push dan branch tujuan terhadap repo sumber PR; gunakan tujuan eksplisit seperti `git push <remote-terverifikasi> HEAD:refs/heads/<branch-sumber>`, bukan mengasumsikan `origin`. Jika head PR sudah berubah, periksa perubahan baru dan ulangi verifikasi sebelum push. Jika tidak punya izin, laporkan blocker.
-- Jika diminta membalas, tempatkan balasan inline di thread asal (`POST /repos/{owner}/{repo}/pulls/{nomor}/comments/{id-komentar-induk}/replies`), bukan sebagai komentar baru tingkat PR. Sebutkan apa yang diperbaiki, SHA yang sudah tersedia di PR bila ada, atau alasan belum ditangani. Jika push gagal atau belum dilakukan, jangan menyatakan perbaikan sudah tersedia di PR. Biarkan thread terbuka kecuali user meminta penyelesaian.
+- Jika diminta membalas, kirim ke thread asal dengan `gh api --hostname "$PR_HOST" --method POST "repos/$PR_REPO/pulls/$PR_NUMBER/comments/$PARENT_COMMENT_ID/replies" -f body="$REPLY_BODY"`. Gunakan ID komentar induk yang dibaca dari PR tersebut, bukan membuat komentar baru tingkat PR. Sebutkan apa yang diperbaiki, SHA yang sudah tersedia di PR bila ada, atau alasan belum ditangani. Jika push gagal atau belum dilakukan, jangan menyatakan perbaikan sudah tersedia di PR. Biarkan thread terbuka kecuali user meminta penyelesaian.
+
+## Format Body PR
+
+Tulis judul dan body dalam Bahasa Indonesia. Utamakan template repo; pakai format di bawah jika tidak ada template. Pertahankan ID tugas dari sumber jika ada.
+
+- **PR menyelesaikan issue dan menargetkan branch default:** gunakan `Closes #<nomor>` untuk repo yang sama atau `Closes <owner>/<repo>#<nomor>` untuk repo lain di host yang sama.
+- **Pekerjaan parsial, target bukan branch default, atau issue di host lain:** rujuk issue tanpa `Closes`, misalnya `Terkait #42` atau tautan lengkap. Jika tidak ada issue, hilangkan referensinya.
+
+```markdown
+## Ringkasan
+[Tujuan, sumber tugas/issue jika ada, serta blocker atau pekerjaan tersisa jika draft.]
+
+## Perubahan per Tugas
+- [ID atau judul tugas]: [Perubahan dan kriteria penerimaan yang terpenuhi atau masih tertunda.]
+
+## Verifikasi
+- `[perintah atau langkah]` — [Lulus / Gagal / Belum dijalankan]: [hasil atau alasan].
+
+## Risiko & Rollback
+[Risiko, mitigasi, serta cara membatalkan perubahan jika relevan. Hilangkan bagian ini jika tidak relevan.]
+```
+
+**Contoh PR parsial (ilustrasi):** `Terkait #42`. `T1` menambah endpoint pembatalan; `T2` (tampilan status) belum dikerjakan. Di bagian Verifikasi, tulis hasil aktual untuk API, misalnya “Lulus — order `PENDING` berubah menjadi `CANCELLED` setelah respons `200`”, dan “Belum dijalankan — pemeriksaan halaman detail menunggu `T2`”.
+
+## Format Laporan Akhir
+
+Gunakan format ini dalam Bahasa Indonesia untuk respons ke user, bukan untuk body PR.
+
+```markdown
+## Ringkasan
+[Sumber tugas (tautan, path, atau ringkasan instruksi), perubahan, keputusan penting, dan status tiap kriteria: Terpenuhi / Tidak terpenuhi / Belum diperiksa.]
+- **Cakupan:** [Ref atau SHA base dan head, serta perubahan belum di-commit yang termasuk dalam hasil atau “Tidak ada”.]
+
+## Verifikasi
+[Per perintah atau langkah pada snapshot akhir: Lulus / Gagal / Belum dijalankan, hasil atau alasan, dan ID tugas jika ada.]
+
+## Status Publikasi
+[Lokal (tidak dipublikasikan) jika tidak diminta. Jika diminta, laporkan per aksi (push, PR, atau balasan): Dipublikasikan: URL/ref / Gagal: kendala / Ditahan: alasan.]
+
+## Langkah Berikutnya
+[Review yang disarankan atau tindakan untuk mengatasi blocker. Tulis “Tidak ada” jika selesai.]
+```
