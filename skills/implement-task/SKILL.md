@@ -16,7 +16,7 @@ Jangan gunakan untuk menyusun rencana tanpa implementasi (gunakan `create-issue`
 1. **Scope minimal:** buat perubahan sekecil mungkin yang memenuhi kriteria; jangan mengubah kontrak atau keputusan final tanpa persetujuan.
 2. **Lindungi perubahan lokal:** jangan menimpa, menghapus, atau menyertakan perubahan lokal user yang berada di luar tugas.
 3. **Verifikasi nyata:** jangan pernah mengklaim hasil uji yang belum dijalankan atau yang diambil dari snapshot sebelum edit terakhir.
-4. **Publikasi hanya jika diminta:** jangan push, membuka PR, merge, force-push, atau membalas GitHub tanpa instruksi eksplisit.
+4. **Publikasi hanya jika diminta:** jangan push, membuka atau mengubah PR (judul, body, label, atau status), merge, force-push, atau membalas GitHub tanpa instruksi eksplisit.
 
 ## Alur Kerja
 
@@ -94,6 +94,7 @@ Baca sumber yang dirujuk, termasuk kriteria dan file terkait. Jika tidak ada for
   ```
 - Kelompokkan feedback menjadi valid, opsional, perlu klarifikasi, atau ditolak. Uji temuan terhadap kode dan kontrak yang ada; kerjakan temuan valid mulai dari dampak terbesar. Klarifikasi feedback yang ambigu atau bertentangan sebelum mengubah bagian terdampak. Catat alasan teknis bila temuan ditolak atau ditunda.
 - Kerjakan dari head PR yang terverifikasi. Sebelum push, tinjau `git diff <head-awal-PR>..HEAD` dan commit perbaikannya. Verifikasi ulang URL push dan branch tujuan terhadap repo sumber PR; gunakan tujuan eksplisit seperti `git push <remote-terverifikasi> HEAD:refs/heads/<branch-sumber>`, bukan mengasumsikan `origin`. Jika head PR sudah berubah, periksa perubahan baru dan ulangi verifikasi sebelum push. Jika tidak punya izin, laporkan blocker.
+- Jangan mengubah metadata PR (judul, body, label, reviewer, atau status draft/ready) saat memperbaiki feedback PR, kecuali user meminta secara eksplisit.
 - Jika diminta membalas, kirim ke thread asal dengan `gh api --hostname "$PR_HOST" --method POST "repos/$PR_REPO/pulls/$PR_NUMBER/comments/$PARENT_COMMENT_ID/replies" -f body="$REPLY_BODY"`. Pastikan `$PARENT_COMMENT_ID` adalah ID komentar induk/root pada PR tersebut (`in_reply_to_id == null`), bukan ID komentar balasan atau komentar baru tingkat PR. Jika balasan multi-baris atau berisi karakter khusus/backtick, kirim payload JSON lewat file sementara (`mktemp /tmp/pr-reply.XXXXXX`) dengan `--input` lalu hapus file tersebut setelah terkirim. Sebutkan apa yang diperbaiki, SHA yang sudah tersedia di PR bila ada, atau alasan belum ditangani. Jika push gagal atau belum dilakukan, jangan menyatakan perbaikan sudah tersedia di PR. Biarkan thread terbuka kecuali user meminta penyelesaian.
 
 ## Format Body PR
@@ -139,7 +140,10 @@ Gunakan format ini dalam Bahasa Indonesia untuk respons ke user, bukan untuk bod
 - `[perintah atau langkah]` (`T[n]` jika ada) — **Lulus / Gagal / Belum dijalankan**: [hasil pada snapshot akhir atau alasan].
 
 ## Status Publikasi
-[Lokal (tidak dipublikasikan) jika tidak diminta. Jika diminta, laporkan per aksi (push, PR, atau balasan): Dipublikasikan: URL/ref / Gagal: kendala / Ditahan: alasan.]
+[Tulis “Lokal (tidak dipublikasikan).” jika tidak ada aksi publikasi yang diminta. Jika ada aksi publikasi atau pekerjaan berasal dari feedback PR, laporkan per aksi secara terpisah:]
+- **Push:** [Dipublikasikan: commit `<SHA>` ke `<remote>/<branch>` / Tidak dilakukan (tidak diminta) / Gagal: kendala / Ditahan: alasan.]
+- **PR:** [Dipublikasikan: URL PR / Tidak diubah (tidak diminta) / Gagal: kendala / Ditahan: alasan.]
+- **Balasan review:** [Dipublikasikan: jumlah atau ringkasan thread yang dibalas / Tidak dilakukan (tidak diminta) / Gagal: kendala / Ditahan: alasan. Hilangkan baris ini jika sumber tugas bukan feedback PR.]
 
 ## Langkah Berikutnya
 [Review yang disarankan atau tindakan untuk mengatasi blocker. Tulis “Tidak ada” jika selesai.]
