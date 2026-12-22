@@ -2,7 +2,7 @@
 
 Tanggal riset: 11 Desember 2026. Objek lokal saat riset: [`create-issue`](../skills/create-issue/SKILL.md), `implement-issue`, dan `review-pr`. Riset membaca instruksi dan dokumentasi sumber primer, bukan menguji efektivitas empirisnya.
 
-Catatan pembaruan: `implement-issue` dan `fix-review` sudah digabung ke [`implement-task`](../skills/implement-task/SKILL.md). `review-pr` kini menjadi [`review-changes`](../skills/review-changes/SKILL.md), yang juga bisa meninjau diff lokal. Nama lama di bawah merujuk pada skill saat riset.
+Catatan pembaruan: `implement-issue` dan `fix-review` sudah digabung ke [`implement-task`](../skills/implement-task/SKILL.md). `review-pr` kini menjadi [`review-changes`](../skills/review-changes/SKILL.md), yang juga bisa meninjau diff lokal. Protokol khusus GitHub pada kedua skill tersebut dipisahkan ke `references/github.md` (*progressive disclosure*), dan sebagian detail berat di *Putaran lanjutan* (seperti klasifikasi *one-way/two-way door* serta *hard stop vs rulings*) sengaja diringkas agar `implement-task` tetap ringan bagi model hemat. Nama lama di bawah merujuk pada skill saat riset.
 
 ## Fakta yang ditemukan
 

@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: Susun rencana implementasi fitur atau perbaikan dalam Bahasa Indonesia. Gunakan saat user meminta rencana lokal atau GitHub issue; publikasikan issue hanya jika diminta.
+description: Susun rencana (plan) implementasi fitur atau perbaikan dalam Bahasa Indonesia. Gunakan saat user meminta rencana/plan lokal atau GitHub issue; publikasikan issue hanya jika diminta.
 ---
 
 # Create Issue
@@ -39,17 +39,11 @@ Untuk pilihan teknis penting, tulis keputusan, alasan, dan alternatif relevan. J
 
 ### 4. Susun tugas
 
-Beri ID berurutan (`T1`, `T2`, ...). Untuk setiap tugas, pastikan:
+Beri ID berurutan (`T1`, `T2`, ...) dan isi setiap field pada **Format Rencana dan Body Issue**. Pastikan setiap tugas:
 
-- menghasilkan perilaku atau hasil yang dapat diverifikasi secara mandiri;
-- tidak menggabungkan dua hasil berbeda (judul yang mengandung “dan” perlu ditinjau);
-- menyebutkan dependensi; jika tugas mengonsumsi atau menghasilkan antarmuka untuk tugas lain, tulis kontraknya (nama fungsi, endpoint, tipe, atau payload kunci);
-- merujuk file terkait dan pola acuan yang ditemukan;
-- mencantumkan verifikasi konkret;
-- memiliki kriteria penerimaan objektif;
-- menggunakan sekitar delapan file atau kurang sebagai panduan, bukan syarat mutlak.
-
-Hindari pemecahan horizontal seperti membuat semua migrasi, lalu semua handler, lalu semua test. Sertakan schema/API/test dalam slice yang sama jika semuanya dibutuhkan untuk memverifikasi satu perilaku.
+- merupakan vertical slice yang menghasilkan satu perilaku teruji secara mandiri (tinjau ulang judul yang mengandung “dan”);
+- menyertakan schema/API/test dalam slice yang sama jika semuanya dibutuhkan untuk memverifikasi satu perilaku (hindari pemecahan horizontal seperti semua migrasi lalu semua handler lalu semua test);
+- menyentuh sekitar delapan file atau kurang sebagai panduan, bukan syarat mutlak.
 
 Jika satu tugas tetap utuh tetapi urutan perubahan, koordinasi dependensi, atau verifikasinya tidak jelas dari ringkasan, **susun rencana detail saat menulis draft**. Cantumkan langkah berurutan, dependensi, bagian kode dan kontrak yang berubah, keputusan teknis yang relevan, serta cara memverifikasi tiap langkah dengan hasil yang diharapkan. Jangan jadikan panjang deskripsi atau jumlah file sebagai pemicu tunggal. Untuk tugas sederhana, ringkasan tugas dan verifikasinya cukup.
 
@@ -71,7 +65,7 @@ Lakukan pemeriksaan akhir sebelum menampilkan plan:
 2. **Konsistensi lintas tugas:** istilah, nama fungsi/endpoint, tipe data, dan kontrak interface antar tugas cocok dan sesuai codebase.
 3. **Tanpa placeholder samar:** ganti frasa seperti “tangani edge case” atau “tambahkan validasi secukupnya” dengan kondisi spesifik.
 4. **Mode kegagalan dan invarian:** identifikasi kondisi gagal atau invarian penting yang mudah lolos dari happy path (sesuaikan dengan kompleksitas, misalnya 3 sampai 5 untuk fitur non-trivial dan boleh lebih sedikit untuk perubahan sederhana — seperti transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait.
-5. **Siap diserahkan:** plan memuat tujuan, ruang lingkup, keputusan teknis final, pertanyaan terbuka, tugas vertical slice dengan dependensi dan verifikasi terukur, kriteria objektif, risiko, serta tindak lanjut jika ada. Tugas kompleks sudah punya rencana detail yang dapat diakses. Jika keputusan desain penting belum jelas, selesaikan dengan user sebelum menyatakan tugas siap dikerjakan. Tulis dalam Bahasa Indonesia tanpa implementasi lengkap.
+5. **Siap diserahkan:** seluruh bagian wajib pada **Format Rencana dan Body Issue** terisi lengkap dalam Bahasa Indonesia tanpa implementasi penuh, tugas kompleks sudah punya rencana detail yang dapat diakses, dan tidak ada keputusan desain penting yang masih menggantung.
 
 ### 7. Serahkan rencana atau minta persetujuan publikasi
 
