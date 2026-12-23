@@ -49,7 +49,7 @@ Jika satu tugas tetap utuh tetapi urutan perubahan, koordinasi dependensi, atau 
 
 Letakkan detail di bawah tugas terkait (boleh dilipat dengan `<details>` pada GitHub). Bila memakai dokumen terpisah, tampilkan isinya saat meminta persetujuan draft dan pastikan tautannya dapat dibuka implementor saat issue diterbitkan; jika belum bisa diakses, masukkan detailnya langsung ke body issue. Ruang lingkup dan kriteria penerimaan tetap di issue. Rencana detail menjabarkan cara kerja, bukan menambah scope atau menyerahkan keputusan desain kepada implementor.
 
-Periksa bahwa setiap ID dependensi ada, tidak ada siklus, dan urutan tugas dapat dijalankan. Perbaiki dependensi yang tidak valid sebelum plan diselesaikan.
+Periksa bahwa setiap ID dependensi ada, tidak ada siklus, dan urutan tugas dapat dijalankan. Perbaiki dependensi yang tidak valid sebelum plan diselesaikan. Jika keseluruhan rencana besar dan berpotensi menghasilkan PR di atas sekitar 400 baris, kelompokkan tugas ke beberapa tahap atau PR berurutan (misalnya PR 1: `T1`–`T2`, PR 2: `T3`–`T4`) agar setiap PR tetap mudah ditinjau.
 
 ### 5. Tinjau kriteria penerimaan
 
@@ -64,7 +64,7 @@ Lakukan pemeriksaan akhir sebelum menampilkan plan:
 1. **Cakupan permintaan:** setiap kebutuhan user terpetakan ke tugas `T[n]` atau tercatat di bagian “Tidak Termasuk”. Untuk hasil lintas tugas, kaitkan kriteria penerimaan keseluruhan ke ID tugas yang relevan dan sebutkan cara membuktikannya.
 2. **Konsistensi lintas tugas:** istilah, nama fungsi/endpoint, tipe data, dan kontrak interface antar tugas cocok dan sesuai codebase.
 3. **Tanpa placeholder samar:** ganti frasa seperti “tangani edge case” atau “tambahkan validasi secukupnya” dengan kondisi spesifik.
-4. **Mode kegagalan dan invarian:** identifikasi kondisi gagal atau invarian penting yang mudah lolos dari happy path (sesuaikan dengan kompleksitas, misalnya 3 sampai 5 untuk fitur non-trivial dan boleh lebih sedikit untuk perubahan sederhana — seperti transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait.
+4. **Mode kegagalan, invarian, dan kompatibilitas:** identifikasi kondisi gagal atau invarian penting yang mudah lolos dari happy path (sesuaikan dengan kompleksitas, misalnya 3 sampai 5 untuk fitur non-trivial dan boleh lebih sedikit untuk perubahan sederhana — seperti transisi status ilegal, input kosong/duplikat, idempotensi, atau race condition) dan pastikan masing-masing tercakup pada test tugas terkait. Jika perubahan menyentuh skema data atau kontrak publik, pastikan kompatibilitas mundur atau langkah migrasi tercatat pada keputusan teknis atau risiko.
 5. **Siap diserahkan:** seluruh bagian wajib pada **Format Rencana dan Body Issue** terisi lengkap dalam Bahasa Indonesia tanpa implementasi penuh, tugas kompleks sudah punya rencana detail yang dapat diakses, dan tidak ada keputusan desain penting yang masih menggantung.
 
 ### 7. Serahkan rencana atau minta persetujuan publikasi

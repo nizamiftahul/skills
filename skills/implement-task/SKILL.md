@@ -39,7 +39,7 @@ Jangan gunakan untuk menyusun rencana tanpa implementasi (gunakan `create-issue`
 - Jika kendala berlaku untuk seluruh target atau ruang lingkup, tunggu klarifikasi sebelum mengubah kode.
 - Untuk bug atau jalur gagal, reproduksi kegagalan lebih dulu lewat test atau pengecekan relevan sebelum memperbaiki (*red → green*).
 - Pastikan **Kontrak antarmuka** dan **Mode Kegagalan & Invarian** yang relevan dari rencana ikut teruji.
-- Perbaiki akar penyebab tanpa melemahkan test atau linter. Catat perintah, hasil aktual, dan kriteria yang benar-benar terpenuhi.
+- Perbaiki akar penyebab tanpa melemahkan test atau linter; jika 2–3 kali percobaan pada masalah yang sama gagal atau akar masalah tetap tidak jelas, hentikan perubahan dan laporkan sebagai blocker beserta bukti gagalnya. Catat perintah, hasil aktual, dan kriteria yang benar-benar terpenuhi.
 - Jika membuat commit, pisahkan per unit logis dan cantumkan ID tugas atau referensi temuan bila ada.
 
 ### 4. Verifikasi keadaan akhir

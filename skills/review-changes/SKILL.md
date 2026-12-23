@@ -61,7 +61,7 @@ Lakukan dua lintasan secara eksplisit: (1) **Sumbu Spesifikasi (Kesesuaian Renca
 
 Pilih pemeriksaan yang relevan untuk kode yang berubah; lewati aspek yang tidak berlaku.
 
-**Kebenaran:** logika dan edge case; penanganan error; race condition; kompatibilitas migrasi dengan data yang ada.
+**Kebenaran:** logika dan edge case; penanganan error; race condition; kompatibilitas mundur dan dampak perubahan kontrak/signature ke pemanggil di luar diff; kompatibilitas migrasi dengan data yang ada.
 
 **Keamanan:** validasi input di batas sistem; otorisasi; kebocoran data sensitif; query terparameterisasi; secret yang ter-commit.
 
