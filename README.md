@@ -49,6 +49,15 @@ Salin direktori skill yang ingin digunakan ke direktori skill yang didukung agen
 
 Setelah terpasang, mulai ulang sesi agen agar skill ditemukan. Panggil skill berdasarkan namanya atau jelaskan pekerjaan yang sesuai dengan deskripsinya.
 
-Contoh: “Kerjakan rencana di `docs/plan.md`” menggunakan `implement-task` tanpa GitHub CLI. Push, pembuatan PR, dan balasan review hanya dilakukan jika diminta. Untuk interaksi GitHub, pastikan `gh` tersedia, sudah diautentikasi, dan memiliki akses ke repository tujuan.
+### Contoh penggunaan
+
+- **`diagnose-bug`:** “Endpoint `POST /orders` kadang mengembalikan 500 saat beban tinggi, cari akar penyebabnya dulu tanpa mengubah kode produksi.”
+- **`grill-spec`:** “Uji ide fitur multi-tenant ini sebelum bikin rencana”, atau “Baca issue #42 dan cek apakah ada asumsi atau edge case yang perlu diklarifikasi dulu.”
+- **`research-topic`:** “Bandingkan BullMQ vs pg-boss untuk kebutuhan job queue di repo ini dan simpan catatannya di `research/`.”
+- **`create-issue`:** “Susun rencana implementasi lokal untuk fitur pembatalan order” (tambahkan “lalu buat GitHub issue” jika ingin dipublikasikan).
+- **`implement-task`:** “Kerjakan rencana di `docs/plan.md` secara lokal”, atau “Perbaiki temuan Blocker dan Mayor di PR #18.”
+- **`review-changes`:** “Review diff branch ini terhadap `main` sebelum buka PR”, atau “Tinjau PR #24 dan kirim review ke GitHub.”
+
+Secara default, seluruh skill bekerja lokal tanpa menyentuh GitHub; publikasi issue, push, pembuatan PR, pengiriman review, dan balasan komentar hanya dilakukan jika diminta. Untuk interaksi GitHub, pastikan `gh` tersedia, sudah diautentikasi, dan memiliki akses ke repository tujuan.
 
 Jika sebelumnya memasang `implement-issue` atau `fix-review`, ganti dengan `implement-task`. Jika memasang `review-pr`, ganti dengan `review-changes` agar pemicu lama tidak tumpang tindih.
