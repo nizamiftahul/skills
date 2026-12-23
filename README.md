@@ -20,7 +20,26 @@ Ketiga skill memakai urutan laporan akhir yang sama: **Ringkasan → Verifikasi 
 
 ## Penggunaan
 
-Salin direktori skill yang ingin digunakan ke direktori skill yang didukung agen AI Anda. Contohnya, untuk Codex, salin direktori tersebut ke `~/.codex/skills/`, lalu mulai ulang sesi agar skill ditemukan. Panggil skill berdasarkan namanya atau jelaskan pekerjaan yang sesuai dengan deskripsinya.
+### Pemasangan dengan `npx`
+
+Pasang seluruh skill atau pilih secara interaktif menggunakan `npx skills`:
+
+```bash
+# Pilih skill dan agen secara interaktif
+npx skills@latest add nizamiftahul/skills
+
+# Pasang semua skill secara global tanpa prompt konfirmasi
+npx skills@latest add nizamiftahul/skills --all -g -y
+
+# Jika agen belum terdeteksi di daftar (contoh: pi), tentukan dengan -a
+npx skills@latest add nizamiftahul/skills --all -g -a pi -y
+```
+
+### Pemasangan manual
+
+Salin direktori skill yang ingin digunakan ke direktori skill yang didukung agen AI Anda.
+
+Setelah terpasang, mulai ulang sesi agen agar skill ditemukan. Panggil skill berdasarkan namanya atau jelaskan pekerjaan yang sesuai dengan deskripsinya.
 
 Contoh: “Kerjakan rencana di `docs/plan.md`” menggunakan `implement-task` tanpa GitHub CLI. Push, pembuatan PR, dan balasan review hanya dilakukan jika diminta. Untuk interaksi GitHub, pastikan `gh` tersedia, sudah diautentikasi, dan memiliki akses ke repository tujuan.
 
