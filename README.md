@@ -47,4 +47,4 @@ Jika sebelumnya memasang `implement-issue` atau `fix-review`, ganti dengan `impl
 
 ## Catatan Riset
 
-- [Perbandingan skill](research/perbandingan-skill.md) — catatan perbandingan koleksi skill ini terhadap Superpowers, Matt Pocock Skills, 100x Skills, dan ECC Skills beserta dasar peningkatannya.
+- [Perbandingan skill](research/perbandingan-skill.md) — catatan perbandingan koleksi skill ini terhadap Superpowers, Matt Pocock Skills, 100x Skills, dan ECC Skills.
