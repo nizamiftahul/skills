@@ -25,7 +25,7 @@ Jangan gunakan untuk menyusun rencana tanpa implementasi (gunakan `create-issue`
 - Periksa instruksi repository (`AGENTS.md`, `CONTRIBUTING.md`), status Git, dan pola kode/test yang relevan.
 - Petakan hasil yang diminta, ruang lingkup, kriteria selesai, urutan dependensi, serta **Kontrak antarmuka** dan **Mode Kegagalan & Invarian** jika tercantum pada rencana. Tidak perlu memberi ID baru jika sumber tidak memakai ID.
 - Catat apa saja yang diminta user untuk dipublikasikan (atau pastikan lokal saja).
-- Minta klarifikasi jika target, dependensi, atau keputusan penting belum jelas. Minta persetujuan sebelum operasi destruktif.
+- Putuskan detail internal (seperti penamaan helper atau struktur lokal) mengikuti pola repo; minta klarifikasi jika target, ruang lingkup, dependensi, kontrak publik, atau skema data belum jelas. Minta persetujuan sebelum operasi destruktif.
 
 ### 2. Isolasi perubahan
 - Ikuti aturan branch dan commit repository.
@@ -44,7 +44,7 @@ Jangan gunakan untuk menyusun rencana tanpa implementasi (gunakan `create-issue`
 
 ### 4. Verifikasi keadaan akhir
 - Jalankan pemeriksaan relevan sesuai sumber tugas dan repository; ulangi pemeriksaan terdampak setelah edit terakhir, rebase, atau merge.
-- Tinjau `git status` dan diff aktual, termasuk perubahan lokal yang belum di-commit.
+- Tinjau `git status` dan diff aktual, termasuk perubahan lokal yang belum di-commit; pastikan bersih dari kode debug sementara, rahasia, dan perubahan di luar scope.
 - Catat setiap check yang gagal atau belum dijalankan beserta alasannya.
 - Jika user meminta push atau PR, jalankan checklist pra-push di [`references/github.md`](references/github.md).
 
@@ -65,7 +65,7 @@ Baca sumber yang dirujuk, termasuk kriteria penerimaan, file terkait, dan mode k
 ### Feedback review (lokal atau PR)
 1. Kelompokkan setiap temuan menjadi **valid**, **opsional**, **perlu klarifikasi**, atau **ditolak**.
 2. Uji setiap temuan terhadap kode dan kontrak yang ada sebelum mengubah kode.
-3. Kerjakan temuan valid mulai dari dampak terbesar (Blocker → Mayor → dst.).
+3. Kerjakan temuan wajib yang valid mulai dari dampak terbesar (Blocker → Mayor) beserta verifikasi yang diminta pada tiap temuan; lewati temuan opsional (Minor/Nit) kecuali user meminta ikut dikerjakan.
 4. Klarifikasi feedback yang ambigu atau bertentangan sebelum mengubah bagian terdampak.
 5. Catat alasan teknis bila ada temuan yang ditolak atau ditunda.
 6. Jika feedback berasal dari **GitHub pull request** (atau user meminta push/balasan thread PR), baca juga bagian *Feedback Pull Request* di [`references/github.md`](references/github.md).

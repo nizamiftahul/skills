@@ -73,27 +73,9 @@ Jika user hanya meminta rencana, tampilkan rencana (atau simpan ke file Markdown
 
 Jika user meminta dibuatkan issue, tetapkan `ISSUE_REPO` dalam format `host/owner/repo` dari referensi user atau konteks yang jelas. Tanyakan jika repo tujuan ambigu. Tampilkan repo tujuan dan draft final (judul, body, ruang lingkup, isi tugas, keputusan teknis, serta pertanyaan terbuka), lalu tunggu persetujuan atas keduanya. Jika user telah menyetujui draft dan repo yang sama atau meminta publikasi tanpa pratinjau, tidak perlu persetujuan ulang; repo tujuan tetap harus dipastikan.
 
-### 8. Buat issue
+### 8. Buat issue (hanya jika diminta)
 
-Gunakan GitHub CLI (`gh`) jika tersedia. Buat file sementara yang unik dan catat path yang dicetak:
-
-```bash
-mktemp /tmp/issue-body.XXXXXX
-```
-
-Isi file di path tersebut dengan body draft final yang telah disetujui, atau draft final jika user meminta publikasi tanpa pratinjau. Pastikan file berisi teks selain spasi atau baris kosong. Pada panggilan Bash untuk publikasi, isi `BODY_FILE` dengan path persis yang dicatat dan tetapkan kembali `ISSUE_REPO` yang sama jika memakai shell baru:
-
-```bash
-BODY_FILE='<path-yang-dicetak-mktemp>'
-grep -q '[^[:space:]]' "$BODY_FILE" &&
-gh issue create \
-  --repo "$ISSUE_REPO" \
-  --title "<judul singkat berbahasa Indonesia, diawali kata kerja>" \
-  --body-file "$BODY_FILE"
-rm -f "$BODY_FILE"
-```
-
-Jika jenis pekerjaan dan konvensi repo jelas, periksa label yang tersedia dengan `gh label list --repo "$ISSUE_REPO"`, lalu tambahkan `--label "<label-yang-sesuai>"` saat membuat issue. Jika tidak ada label yang cocok atau kategorinya tidak jelas, buat tanpa label. Jika `gh` atau akses repository tidak tersedia, sampaikan kendalanya dan berikan body issue siap salin; jangan mengklaim issue sudah dibuat. Setelah berhasil, berikan URL issue kepada user.
+Jika user meminta publikasi ke GitHub dan draft serta repo tujuan sudah disetujui (atau user meminta publikasi tanpa pratinjau), ikuti protokol publikasi di [`references/github.md`](references/github.md).
 
 ## Format Laporan Akhir
 
@@ -152,9 +134,9 @@ Verifikasi semua dependensi sebelum memulai tugas yang membutuhkannya. Jika suat
 - **Dependensi:** Tidak ada / T[n].
 - **Kontrak antarmuka:** [Wajib jika tugas mengonsumsi atau menghasilkan antarmuka untuk tugas lain: sebutkan bagian yang dipakai atau disediakan dan ID tugas terkait. Lewati jika dependensi hanya menentukan urutan kerja.]
 - **File terkait:**
-  - `path/to/file` (ubah/tambah)
-- **Pola acuan:** [Contoh file nyata di codebase yang harus diikuti].
-- **Verifikasi:** `[perintah test atau langkah pengecekan]`; lulus jika [hasil yang dapat diamati].
+  - `path/to/file` (ubah/tambah — sebutkan fungsi/simbol jika sudah ada di codebase)
+- **Pola acuan:** [File dan fungsi/pola nyata di codebase yang harus diikuti].
+- **Verifikasi:** `[perintah uji persis dari repo bila ada, atau langkah pengecekan konkret]`; lulus jika [hasil yang dapat diamati].
 - **Rencana detail:** [Untuk tugas kompleks: langkah berurutan, keputusan teknis, dependensi, dan verifikasi per langkah; isi di bawah tugas atau tautkan dokumen yang dapat diakses. Hapus bagian ini untuk tugas sederhana.]
 - **Kriteria penerimaan:**
   - [ ] [Kriteria objektif].

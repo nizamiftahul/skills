@@ -38,6 +38,7 @@ Jangan gunakan untuk menyusun rencana implementasi (gunakan `create-issue` jika 
   - Jika review mencakup pekerjaan belum di-commit, gunakan working tree yang dirujuk user atau handoff dan pastikan `git rev-parse HEAD` di sana sama dengan `HEAD_SHA` sebelum memakai `git diff "$BASE_SHA"`. Baca file baru yang masih *untracked* dalam scope secara terpisah.
   - Jika working tree tidak diketahui atau `HEAD` tidak cocok, tinjau hanya `git diff "$BASE_SHA" "$HEAD_SHA"` dan nyatakan bahwa perubahan lokal yang diminta belum ditinjau.
   - Catat perubahan lokal yang disertakan atau dikecualikan. Jika snapshot berubah saat review, tinjau bagian yang berubah sebelum memberi keputusan.
+- **Untuk re-review:** cocokkan setiap temuan `F[n]` sebelumnya dengan perubahan dan bukti verifikasi terbaru; pastikan temuan Blocker/Mayor benar-benar tuntas tanpa menimbulkan regresi, dan catat temuan yang belum terverifikasi.
 
 #### Mode PR
 Baca bagian *Ambil Konteks dan Validasi Snapshot (Mode PR)* di [`references/github.md`](references/github.md).
@@ -129,8 +130,8 @@ Gunakan format ini dalam Bahasa Indonesia untuk respons ke user. Pertahankan ID 
 - T4: [kriteria] — **Di luar cakupan PR**. [Bagian yang sengaja ditunda, jika ada.]
 
 ### Temuan
-- **🔴 Blocker — `path/to/file:42`**: [Masalah dan dampaknya]. *Saran:* [Perbaikan konkret].
-- [Kelompokkan sisanya menurut tingkat Mayor, Minor, atau Nit.]
+- **[F1] 🔴 Blocker — `path/to/file:42`**: [Masalah dan dampaknya]. *Saran:* [Perbaikan konkret]. *Verifikasi:* [Test atau pengecekan yang membuktikan perbaikan, wajib untuk Blocker/Mayor].
+- [Beri ID berurutan `F2`, `F3`, ... dan kelompokkan sisanya menurut tingkat Mayor, Minor, atau Nit.]
 
 ### Hal yang Sudah Baik
 - [Satu atau dua hal spesifik, jika ada.]
@@ -142,7 +143,7 @@ Gunakan format ini dalam Bahasa Indonesia untuk respons ke user. Pertahankan ID 
 [Lokal (tidak dipublikasikan) jika pengiriman tidak diminta / Dipublikasikan: URL dan event yang benar-benar terkirim / Gagal: kendala / Ditahan: alasan.]
 
 ## Langkah Berikutnya
-[Perbaikan, review lanjutan, atau tindakan berikutnya. Tulis “Tidak ada” jika selesai.]
+[Jika ada temuan, sebutkan ID yang wajib diperbaiki (Blocker/Mayor memblokir) dan ID yang opsional (Minor/Nit) agar implementor tidak mengubah bagian di luar temuan. Tulis “Tidak ada” jika selesai.]
 ```
 
 Pakai “Belum Ditinjau” jika cakupan suatu sumbu belum cukup untuk menyimpulkan lulus atau gagal. Temuan yang sudah terbukti tetap dilaporkan. Jika kategori temuan kosong, tulis “Tidak ada” atau hilangkan bagiannya. Jika tidak ada temuan, katakan dengan jelas.

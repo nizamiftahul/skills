@@ -28,6 +28,7 @@ gh api --hostname "$PR_HOST" "repos/$PR_REPO/pulls/$PR_NUMBER" --jq '[.base.sha,
   gh issue view "$ISSUE_URL" --json title,body,comments
   ```
 - **Fallback versi `gh`:** jika `gh` tidak mendukung `closingIssuesReferences`, ulangi pembacaan tanpa field itu dan gunakan tautan eksplisit di body PR atau referensi dari user. Jika tidak menemukan acuan, lanjutkan berdasarkan konteks PR dan laporkan keterbatasannya; jangan menganggap tidak ada tautan yang tidak bisa diperiksa.
+- **Baca aturan & kode pendukung pada revisi yang tepat:** ambil instruksi repo (`AGENTS.md`, `CONTRIBUTING.md`, style guide) dari `<BASE_SHA>` dan baca file konteks penuh dari `<HEAD_SHA>` (misalnya lewat `gh api --hostname "$PR_HOST" "repos/$PR_REPO/contents/<path>?ref=<SHA>" --jq '.content' | base64 -d`, atau `git show "<SHA>:<path>"` jika objek commit tersedia lokal) agar tidak keliru membaca working tree lokal yang berbeda revisi.
 
 ## 2. Periksa Bukti Verifikasi CI (Mode PR)
 
@@ -104,8 +105,8 @@ Tulis body dalam Bahasa Indonesia agar keputusan dan bukti bisa dipahami tanpa m
 - **Bagian ditinjau:** [Seluruh diff / parsial: sebutkan bagian yang ditinjau dan yang belum ditinjau.]
 
 ## Temuan Utama
-- **🔴 Blocker — `path/to/file:42` (`T[n]` jika ada):** [Masalah, dampak, dan saran perbaikan singkat.]
-- [Kelompokkan sisanya menurut 🟠 Mayor, 🟡 Minor, atau 💭 Nit. Tulis “Tidak ada temuan.” jika memang tidak ada.]
+- **[F1] 🔴 Blocker — `path/to/file:42` (`T[n]` jika ada):** [Masalah, dampak, saran perbaikan singkat, serta cara verifikasi untuk Blocker/Mayor.]
+- [Beri ID berurutan `F2`, `F3`, ... dan kelompokkan sisanya menurut 🟠 Mayor, 🟡 Minor, atau 💭 Nit. Tulis “Tidak ada temuan.” jika memang tidak ada.]
 
 ## Verifikasi
 - [Hasil uji atau check CI yang mendukung keputusan, sumber bukti (implementor / uji ulang / CI), serta pemeriksaan yang belum dilakukan atau bukti yang belum tersedia.]
